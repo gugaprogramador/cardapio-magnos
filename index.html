@@ -1,28 +1,15 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0c10">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Magno's Burguer — Cardápio Interativo 3D e Realidade Aumentada</title>
-
-  <!-- Fonte Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <!-- Tailwind CSS via CDN (sem necessidade de build/Node) -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-
-  <!-- Google Model Viewer: visualização 3D e Realidade Aumentada -->
   <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
-
-  <!-- Estilos próprios (antes em css/style.css) -->
   <style>
-    /* =========================================================
-       ESTILOS BASE (Mantidos do código colado)
-       ========================================================= */
     html {
       scroll-behavior: smooth;
     }
@@ -34,7 +21,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Visualizador 3D com fundo radial escuro para destacar o prato */
+    /* Visualizador 3D com fundo radial escuro (igual ao modelo Brasa & Mesa) */
     model-viewer {
       width: 100%;
       height: 100%;
@@ -42,17 +29,14 @@
       --poster-color: transparent;
     }
 
-    /* Esconde barra de rolagem horizontal mantendo o arraste no mobile */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
-
     .no-scrollbar {
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
 
-    /* Animação suave para abertura dos modais (bottom sheet no mobile) */
     @keyframes fadeSlideUp {
       from {
         opacity: 0;
@@ -68,13 +52,10 @@
       animation: fadeSlideUp 0.22s ease-out;
     }
 
-    /* Compensação de scroll para que o título da categoria não fique escondido
-       atrás do header + barra de abas fixas ao clicar no menu */
     .category-section {
-      scroll-margin-top: 124px;
+      scroll-margin-top: 132px;
     }
 
-    /* Indicador ativo sob a aba selecionada (igual ao traço branco do 1º print) */
     .category-tab {
       position: relative;
     }
@@ -92,276 +73,149 @@
       height: 3px;
       transform: translateX(-50%);
       border-radius: 9999px;
-      background-color: #e4e4e7;
-    }
-
-    /* Âncora do carrossel de destaques também respeita header (64px) + abas (48px) */
-    #highlightsSection {
-      scroll-margin-top: 124px;
-    }
-
-    /* Celular: campos com 16px evitam o zoom automático do iPhone ao tocar no campo */
-    @media (max-width: 639px) {
-      input,
-      select,
-      textarea {
-        font-size: 16px !important;
-      }
+      background-color: #f97316;
     }
   </style>
 </head>
+<body class="min-h-screen pb-28 antialiased selection:bg-orange-500 selection:text-white">
 
-<body class="min-h-screen pb-32 antialiased selection:bg-yellow-400 selection:text-zinc-950">
-
-  <!-- =========================================================
-       TOP HEADER
-       Logo, nome da loja, status, configurações e carrinho
-       ========================================================= -->
+  <!-- TOP HEADER (Visual Brasa & Mesa adaptado para Magno's Burguer) -->
   <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0b0c10]/90 backdrop-blur-md">
-    <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
-
-      <!-- Logo + nome + status -->
-      <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
-        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10
-                    bg-gradient-to-br from-yellow-400 to-amber-500
-                    font-extrabold text-zinc-950 shadow-lg shadow-yellow-500/20">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3.5">
+      <div class="flex min-w-0 items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 font-extrabold text-white shadow-lg shadow-orange-500/20">
           3D
         </div>
-
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 id="restaurantNameHeader"
-                class="truncate text-base font-extrabold tracking-tight text-white sm:text-lg">
+            <h1 id="restaurantNameHeader" class="truncate text-base font-extrabold tracking-tight text-white sm:text-lg">
               Magno's Burguer
             </h1>
-            <!-- No celular mostra só a bolinha verde; o texto "Aberto" aparece em telas maiores -->
-            <span title="Aberto"
-                  class="hidden shrink-0 min-[360px]:inline-flex items-center gap-1 rounded-full
-                         bg-emerald-500/15 px-2 py-1 text-[11px] font-semibold text-emerald-400">
-              <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
-              <span class="hidden sm:inline">Aberto</span>
+            <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-400">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Aberto
             </span>
           </div>
-          <p class="hidden truncate text-xs text-zinc-400 sm:block">
-            Toque em qualquer item para girar em 3D ou montar seu pedido
-          </p>
+          <p class="truncate text-xs text-zinc-400">Toque em qualquer prato para girar em 3D ou ver na mesa</p>
         </div>
       </div>
 
-      <!-- Ações do header -->
       <div class="flex shrink-0 items-center gap-2">
-
-        <!-- Editar nome da loja, WhatsApp e link .glb de teste -->
-        <button id="openSettingsBtn" type="button" aria-label="Configurar"
-                class="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5
-                       px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/10">
-          <svg class="h-4 w-4 text-yellow-400" fill="none" stroke="currentColor" stroke-width="2"
-               viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+        <button id="openSettingsBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/10">
+          <svg class="h-4 w-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
           <span class="hidden sm:inline">Configurar</span>
         </button>
 
-        <!-- Abrir carrinho -->
-        <button id="openCartHeaderBtn" type="button" aria-label="Abrir pedido"
-                class="relative inline-flex items-center gap-1.5 rounded-xl bg-yellow-400
-                       px-3 py-2 text-xs font-bold text-zinc-950
-                       shadow-md shadow-yellow-500/20 transition hover:bg-yellow-300">
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"
-               viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+        <button id="openCartHeaderBtn" type="button" class="relative inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-3 py-2 text-xs font-bold text-white shadow-md shadow-orange-500/20 transition hover:bg-orange-400">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
-          <span class="hidden sm:inline">Pedido</span>
-          <span id="headerCartCount"
-                class="flex h-5 min-w-[20px] items-center justify-center rounded-full
-                       bg-zinc-950/20 px-1.5 text-[11px] font-extrabold">0</span>
+          <span>Pedido</span>
+          <span id="headerCartCount" class="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-black/30 px-1.5 text-[11px] font-bold">0</span>
         </button>
-
       </div>
     </div>
   </header>
 
-
-  <!-- =========================================================
-       BARRA DE CATEGORIAS
-       Fixa logo abaixo do header ao rolar a página
-       (top-[65px] = header h-16 (64px) + 1px da borda; mantenha os dois iguais)
-       ========================================================= -->
-  <nav aria-label="Categorias do cardápio"
-       class="sticky top-[65px] z-20 border-b border-white/10 bg-[#15171e]/95 backdrop-blur-md">
+  <!-- BARRA DE CATEGORIAS FIXA -->
+  <nav aria-label="Categorias do cardápio" class="sticky top-[69px] z-20 border-b border-white/10 bg-[#12141c]/95 backdrop-blur-md">
     <div class="mx-auto flex max-w-5xl items-center">
-
-      <!-- Ícone de menu: volta ao topo das categorias -->
-      <button id="scrollToHighlightsBtn" type="button" title="Ver destaques"
-              class="flex h-12 w-12 shrink-0 items-center justify-center border-r border-white/10
-                     text-zinc-300 transition hover:bg-white/5 hover:text-white">
-        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"
-             viewBox="0 0 24 24" aria-hidden="true">
+      <button id="scrollToHighlightsBtn" type="button" title="Ver destaques" class="flex h-12 w-12 shrink-0 items-center justify-center border-r border-white/10 text-zinc-300 transition hover:bg-white/5 hover:text-white">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
-
-      <!-- Abas geradas dinamicamente pelo JS a partir do catálogo (MAGNOS_CATEGORIES) -->
       <div id="categoryNav" class="no-scrollbar flex items-center gap-1 overflow-x-auto px-3 py-2"></div>
-
     </div>
   </nav>
 
-
   <main class="mx-auto max-w-5xl space-y-8 px-4 pt-5">
-
-    <!-- =========================================================
-         HERO INTERATIVO 3D + RA
-         Destaca o Artesanal Magnion (12% OFF na Black November)
-         ========================================================= -->
-    <section class="relative overflow-hidden rounded-3xl border border-white/10
-                    bg-gradient-to-br from-[#171923] via-[#13151d] to-[#1e1a10] p-4 sm:p-6">
-      <div class="grid items-center gap-4 md:grid-cols-12 md:gap-6">
-
-        <!-- Texto, preço e botões -->
+    <!-- INTERACTIVE HERO SHOWCASE 3D + RA -->
+    <section class="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#171923] via-[#13151d] to-[#1c1310] p-5 sm:p-6">
+      <div class="grid items-center gap-6 md:grid-cols-12">
         <div class="md:col-span-7">
-          <div class="mb-2.5 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-yellow-400/30
-                      bg-yellow-400/10 px-3 py-1 text-xs font-semibold text-yellow-300">
-            <span class="sm:hidden">Destaque 3D + RA</span>
-            <span class="hidden sm:inline">Destaque 3D + Realidade Aumentada</span>
-            <span class="rounded bg-yellow-400 px-1.5 py-0.5 text-[10px] font-extrabold text-zinc-950">
-              12% OFF
-            </span>
+          <div class="mb-2.5 inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 text-xs font-semibold text-orange-300">
+            <span>Experiência 3D + Realidade Aumentada</span>
+            <span class="rounded bg-yellow-400 px-1.5 py-0.5 text-[10px] font-extrabold text-zinc-950">12% OFF</span>
           </div>
-
-          <h2 class="text-xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
-            Artesanal Magnion em 360° direto na sua mesa
+          <h2 class="text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
+            Veja o Artesanal Magnion em 360° e projete direto na sua mesa
           </h2>
-
-          <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-zinc-300 sm:line-clamp-none">
-            Pão de Brioche, 2 blend de 120g, Dose Dupla de Queijo Mussarela Derretido no Maçarico,
-            Bacon, 2 Cebolas Onions Rings e Maionese de Alho da casa.
+          <p class="mt-2.5 text-sm leading-relaxed text-zinc-300">
+            Pão de Brioche, 2 blend de 120g, Dose Dupla de Queijo Mussarela Derretido no Maçarico, Bacon, 2 Cebolas Onions Rings e Maionese de Alho da casa. Arraste o modelo ao lado ou toque em <strong class="text-white">Ver na mesa (RA)</strong> no celular.
           </p>
-
           <div class="mt-3 flex items-baseline gap-2.5">
             <span class="text-2xl font-extrabold text-white">R$ 43,99</span>
             <span class="text-sm text-zinc-400 line-through">R$ 50,00</span>
           </div>
-
-          <div class="mt-4 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
-            <button id="heroInspectBtn" type="button"
-                    class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-yellow-400 px-3 py-3 sm:w-auto sm:px-4 sm:py-2.5
-                           text-sm font-extrabold text-zinc-950
-                           shadow-lg shadow-yellow-500/20 transition hover:bg-yellow-300">
-              <span class="sm:hidden">Pedir agora</span>
-              <span class="hidden sm:inline">Pedir Artesanal Magnion</span>
+          <div class="mt-4 flex flex-wrap gap-2.5">
+            <button id="heroInspectBtn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-400">
+              <span>Personalizar Artesanal Magnion</span>
             </button>
-
-            <button id="heroArBtn" type="button"
-                    class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5
-                           px-3 py-3 sm:w-auto sm:px-4 sm:py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">
-              <svg class="h-4 w-4 text-yellow-400" fill="none" stroke="currentColor" stroke-width="2"
-                   viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                      d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+            <button id="heroArBtn" type="button" class="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">
+              <svg class="h-4 w-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
-              <span class="sm:hidden">Ver em RA</span>
-              <span class="hidden sm:inline">Ver na mesa (RA)</span>
+              <span>Ver na mesa (RA)</span>
             </button>
           </div>
         </div>
 
-        <!-- Visualizador 3D do Hero -->
-        <!-- No celular o 3D vem primeiro (order-first) e é mais baixo -->
-        <div class="relative order-first h-48 overflow-hidden rounded-2xl border border-white/10 bg-[#12141c]
-                    sm:h-60 md:order-none md:col-span-5 md:h-64">
+        <!-- Visualizador 3D conectado ao arquivo artesanal-magnion.glb -->
+        <div class="relative h-64 overflow-hidden rounded-2xl border border-white/10 bg-[#12141c] md:col-span-5 md:h-72">
           <model-viewer
             id="heroModelViewer"
+            src="artesanal-magnion.glb"
             alt="Artesanal Magnion em 3D"
             camera-controls
             touch-action="pan-y"
             auto-rotate
-            rotation-per-second="22deg"
+            rotation-per-second="24deg"
+            camera-orbit="35deg 65deg 0.34m"
+            min-camera-orbit="auto auto 0.22m"
             shadow-intensity="1"
-            exposure="1.05"
+            exposure="1.15"
             ar
-            ar-modes="webxr scene-viewer quick-look">
-
-            <!-- Fallback: usado enquanto não existir o arquivo .glb ou a foto local -->
-            <div slot="poster"
-                 class="flex h-full w-full flex-col items-center justify-center bg-[#181a24] p-4 text-center">
-
-              <img id="heroPosterImg"
-                   src="img/artesanal-magnion.jpg"
-                   alt="Artesanal Magnion"
-                   class="h-full w-full rounded-xl object-cover"
-                   onerror="this.classList.add('hidden');
-                            document.getElementById('heroPosterFallback').classList.replace('hidden', 'flex');">
-
-              <div id="heroPosterFallback" class="hidden flex-col items-center justify-center gap-2">
-                <span class="rounded-full bg-yellow-400/15 px-3 py-1 text-xs font-bold text-yellow-300">
-                  Prévia 3D
-                </span>
-                <p class="text-sm font-bold text-white">Artesanal Magnion</p>
-                <!-- Dono da loja: para trocar este quadro por foto/3D, adicione img/artesanal-magnion.jpg
-                     ou um arquivo .glb em Configurar. O cliente não vê instruções técnicas. -->
-                <p class="text-xs text-zinc-400">Toque em "Pedir agora" para montar seu pedido</p>
-              </div>
-
+            ar-modes="webxr scene-viewer quick-look"
+            ar-scale="fixed"
+          >
+            <!-- Dica discreta para o usuário saber que pode girar o lanche -->
+            <div class="pointer-events-none absolute bottom-2.5 left-2.5 rounded-lg bg-black/60 px-2.5 py-1 text-[11px] font-medium text-zinc-200 backdrop-blur-sm">
+              Arraste para girar 360°
             </div>
           </model-viewer>
         </div>
-
       </div>
     </section>
 
-
-    <!-- =========================================================
-         DESTAQUES DA BLACK NOVEMBER
-         Carrossel horizontal (renderizado via js/app.js)
-         ========================================================= -->
+    <!-- DESTAQUES DA BLACK NOVEMBER -->
     <section id="highlightsSection" class="space-y-3">
       <div class="flex items-center justify-between">
-        <h2 class="flex items-center gap-2 whitespace-nowrap text-base font-extrabold tracking-tight text-white sm:text-lg">
+        <h2 class="flex items-center gap-2 text-lg font-extrabold tracking-tight text-white">
           <span>Destaques da Black November</span>
           <span aria-hidden="true">🎫</span>
         </h2>
-        <span class="hidden shrink-0 text-xs text-zinc-400 min-[360px]:block">
-          <span class="sm:hidden">Arraste →</span>
-          <span class="hidden sm:inline">Arraste para o lado →</span>
-        </span>
+        <span class="text-xs text-zinc-400">Arraste para o lado →</span>
       </div>
-
-      <div class="rounded-2xl border border-white/10 bg-[#15171e] p-3 sm:p-4">
+      <div class="rounded-2xl border border-white/10 bg-[#14161e] p-4">
         <div id="highlightsTrack" class="no-scrollbar flex gap-3.5 overflow-x-auto pb-1"></div>
       </div>
     </section>
 
-
-    <!-- =========================================================
-         CATÁLOGO COMPLETO POR CATEGORIA
-         Renderizado dinamicamente pelo script de lógica (no final do arquivo)
-         ========================================================= -->
+    <!-- CATÁLOGO COMPLETO POR CATEGORIA -->
     <div id="catalogContainer" class="space-y-8"></div>
-
   </main>
 
-
-  <!-- =========================================================
-       BARRA FLUTUANTE DO CARRINHO
-       Aparece somente quando há itens no pedido
-       ========================================================= -->
-  <div id="floatingCartBar"
-       class="fixed inset-x-0 bottom-0 z-30 hidden border-t border-white/10
-              bg-[#0b0c10]/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] backdrop-blur-md">
+  <!-- BARRA FLUTUANTE DO CARRINHO NO MOBILE -->
+  <div id="floatingCartBar" class="fixed inset-x-0 bottom-0 z-30 hidden border-t border-white/10 bg-[#0b0c10]/95 p-3 backdrop-blur-md">
     <div class="mx-auto max-w-5xl">
-      <button id="openCartFloatingBtn" type="button"
-              class="flex w-full items-center justify-between rounded-2xl bg-yellow-400 px-4 py-3
-                     text-sm font-extrabold text-zinc-950
-                     shadow-lg shadow-yellow-500/20 transition hover:bg-yellow-300">
+      <button id="openCartFloatingBtn" type="button" class="flex w-full items-center justify-between rounded-2xl bg-orange-500 px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-orange-500/25 transition hover:bg-orange-400">
         <span class="flex items-center gap-2">
-          <span id="floatingCartCount"
-                class="flex h-6 min-w-[24px] items-center justify-center rounded-full
-                       bg-zinc-950 px-1.5 text-xs font-bold text-yellow-400">0</span>
+          <span id="floatingCartCount" class="flex h-6 min-w-[24px] items-center justify-center rounded-full bg-black/30 px-1.5 text-xs font-bold text-white">0</span>
           <span>Ver meu pedido</span>
         </span>
         <span id="floatingCartTotal">R$ 0,00</span>
@@ -369,66 +223,32 @@
     </div>
   </div>
 
-
-  <!-- =========================================================
-       MODAL DE PRODUTO
-       Detalhes, 3D/foto, variações e adicionais
-       ========================================================= -->
-  <div id="productModal"
-       class="fixed inset-0 z-40 hidden items-end justify-center bg-black/75 p-0
-              backdrop-blur-sm sm:items-center sm:p-4"
-       role="dialog" aria-modal="true" aria-labelledby="modalProductTitle">
-    <div id="productModalContent"
-         class="animate-sheet max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl
-                border border-white/10 bg-[#14161e] sm:rounded-3xl">
-      <!-- Conteúdo injetado dinamicamente pelo script de lógica -->
-    </div>
+  <!-- MODAL DE PRODUTO (3D/RA + Variações + Adicionais + Observações) -->
+  <div id="productModal" class="fixed inset-0 z-40 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="modalProductTitle">
+    <div id="productModalContent" class="animate-sheet max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#14161e] sm:rounded-3xl"></div>
   </div>
 
-
-  <!-- =========================================================
-       MODAL DO CARRINHO
-       Revisão do pedido e envio via WhatsApp
-       ========================================================= -->
-  <div id="cartModal"
-       class="fixed inset-0 z-40 hidden items-end justify-center bg-black/75 p-0
-              backdrop-blur-sm sm:items-center sm:p-4"
-       role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
-    <div class="animate-sheet flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden
-                rounded-t-3xl border border-white/10 bg-[#14161e] sm:rounded-3xl">
-
-      <!-- Cabeçalho do modal -->
+  <!-- MODAL DO CARRINHO + WHATSAPP -->
+  <div id="cartModal" class="fixed inset-0 z-40 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+    <div class="animate-sheet flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#14161e] sm:rounded-3xl">
       <div class="flex items-center justify-between border-b border-white/10 px-5 py-4">
         <h3 id="cartModalTitle" class="text-base font-extrabold text-white">Seu Pedido</h3>
-        <button data-close-modal="cartModal" type="button" aria-label="Fechar carrinho"
-                class="rounded-lg p-2.5 text-zinc-400 transition hover:bg-white/10 hover:text-white">
-          ✕
-        </button>
+        <button data-close-modal="cartModal" type="button" class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-white" aria-label="Fechar carrinho">✕</button>
       </div>
 
-      <!-- Itens do pedido (injetados via js/app.js) -->
       <div id="cartItemsContainer" class="flex-1 space-y-3 overflow-y-auto p-5"></div>
 
-      <!-- Dados do cliente, pagamento e envio -->
       <div class="space-y-3 border-t border-white/10 bg-[#101219] p-5">
-
         <div class="grid gap-2.5 sm:grid-cols-2">
-          <input id="customerName" type="text" placeholder="Seu nome"
-                 class="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm
-                        text-white placeholder-zinc-500 focus:border-yellow-400 focus:outline-none">
-
-          <select id="orderType"
-                  class="w-full rounded-xl border border-white/10 bg-[#181a24] px-3 py-2 text-sm
-                         text-white focus:border-yellow-400 focus:outline-none">
+          <input id="customerName" type="text" placeholder="Seu nome" class="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-zinc-500 focus:border-orange-500 focus:outline-none">
+          <select id="orderType" class="w-full rounded-xl border border-white/10 bg-[#181a24] px-3 py-2 text-sm text-white focus:border-orange-500 focus:outline-none">
             <option value="Entrega">Entrega (Delivery)</option>
             <option value="Retirada no balcão">Retirada no balcão</option>
             <option value="Consumir no local">Consumir no local</option>
           </select>
         </div>
 
-        <select id="paymentMethod"
-                class="w-full rounded-xl border border-white/10 bg-[#181a24] px-3 py-2 text-sm
-                       text-white focus:border-yellow-400 focus:outline-none">
+        <select id="paymentMethod" class="w-full rounded-xl border border-white/10 bg-[#181a24] px-3 py-2 text-sm text-white focus:border-orange-500 focus:outline-none">
           <option value="Pix">Pagamento: Pix</option>
           <option value="Cartão de Crédito">Pagamento: Cartão de Crédito</option>
           <option value="Cartão de Débito">Pagamento: Cartão de Débito</option>
@@ -441,415 +261,350 @@
         </div>
 
         <div class="flex gap-2">
-          <button id="clearCartBtn" type="button"
-                  class="rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 text-xs
-                         font-semibold text-zinc-300 transition hover:bg-white/10">
+          <button id="clearCartBtn" type="button" class="rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 text-xs font-semibold text-zinc-300 transition hover:bg-white/10">
             Limpar
           </button>
-          <button id="sendWhatsappBtn" type="button"
-                  class="flex-1 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-extrabold
-                         text-zinc-950 transition hover:bg-emerald-400">
+          <button id="sendWhatsappBtn" type="button" class="flex-1 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-extrabold text-zinc-950 transition hover:bg-emerald-400">
             Enviar pedido no WhatsApp
           </button>
         </div>
-
       </div>
     </div>
   </div>
 
-
-  <!-- =========================================================
-       MODAL DE CONFIGURAÇÕES
-       Personalização rápida (salva localmente no navegador)
-       ========================================================= -->
-  <div id="settingsModal"
-       class="fixed inset-0 z-40 hidden items-end justify-center bg-black/75 p-0
-              backdrop-blur-sm sm:items-center sm:p-4"
-       role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
-    <div class="animate-sheet w-full max-w-md rounded-t-3xl border border-white/10
-                bg-[#14161e] p-5 sm:rounded-3xl">
-
+  <!-- MODAL DE CONFIGURAÇÕES -->
+  <div id="settingsModal" class="fixed inset-0 z-40 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="animate-sheet w-full max-w-md rounded-t-3xl border border-white/10 bg-[#14161e] p-5 sm:rounded-3xl">
       <div class="mb-4 flex items-center justify-between">
         <h3 id="settingsModalTitle" class="text-base font-extrabold text-white">Configurar Cardápio</h3>
-        <button data-close-modal="settingsModal" type="button" aria-label="Fechar configurações"
-                class="rounded-lg p-2.5 text-zinc-400 transition hover:bg-white/10 hover:text-white">
-          ✕
-        </button>
+        <button data-close-modal="settingsModal" type="button" class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-white" aria-label="Fechar configurações">✕</button>
       </div>
 
       <div class="space-y-3.5 text-sm">
-
         <div>
-          <label for="settingsStoreName" class="mb-1 block text-xs font-semibold text-zinc-300">
-            Nome da Hamburgueria
-          </label>
-          <input id="settingsStoreName" type="text"
-                 class="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2
-                        text-white focus:border-yellow-400 focus:outline-none">
+          <label for="settingsStoreName" class="mb-1 block text-xs font-semibold text-zinc-300">Nome da Hamburgueria</label>
+          <input id="settingsStoreName" type="text" class="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-white focus:border-orange-500 focus:outline-none">
         </div>
 
         <div>
-          <label for="settingsWhatsapp" class="mb-1 block text-xs font-semibold text-zinc-300">
-            WhatsApp (somente números com DDI + DDD)
-          </label>
-          <input id="settingsWhatsapp" type="tel" placeholder="5521999999999"
-                 class="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2
-                        text-white focus:border-yellow-400 focus:outline-none">
+          <label for="settingsWhatsapp" class="mb-1 block text-xs font-semibold text-zinc-300">WhatsApp (somente números: DDI + DDD + número)</label>
+          <input id="settingsWhatsapp" type="tel" placeholder="5521999999999" class="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-white focus:border-orange-500 focus:outline-none">
         </div>
 
         <div>
-          <label for="settingsHeroGlb" class="mb-1 block text-xs font-semibold text-zinc-300">
-            URL ou caminho do modelo 3D (.glb) do destaque
-          </label>
-          <input id="settingsHeroGlb" type="text" placeholder="models/artesanal-magnion.glb"
-                 class="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2
-                        text-white focus:border-yellow-400 focus:outline-none">
-          <p class="mt-1 text-[11px] text-zinc-400">
-            Deixe vazio para usar apenas a foto do produto.
-          </p>
+          <label for="settingsHeroGlb" class="mb-1 block text-xs font-semibold text-zinc-300">Arquivo ou link 3D (.glb)</label>
+          <input id="settingsHeroGlb" type="text" placeholder="artesanal-magnion.glb" class="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-white focus:border-orange-500 focus:outline-none">
+          <p class="mt-1 text-[11px] text-zinc-400">Padrão: <code class="text-orange-300">artesanal-magnion.glb</code> na mesma pasta do index.html.</p>
         </div>
 
-        <button id="saveSettingsBtn" type="button"
-                class="w-full rounded-xl bg-yellow-400 px-4 py-2.5 text-sm font-extrabold
-                       text-zinc-950 transition hover:bg-yellow-300">
+        <button id="saveSettingsBtn" type="button" class="w-full rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-orange-400">
           Salvar configurações
         </button>
-
       </div>
     </div>
   </div>
 
+  <!-- AVISOS FLUTUANTES (TOASTS) -->
+  <div id="toastContainer" class="pointer-events-none fixed right-4 top-20 z-50 flex flex-col gap-2"></div>
 
-  <!-- Container de avisos (toasts) -->
-  <!-- Celular: avisos embaixo e centralizados (não cobrem o botão de fechar); telas maiores: canto superior direito -->
-  <div id="toastContainer"
-       class="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex flex-col items-center gap-2
-              sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-20 sm:items-end"></div>
-
-
-  <!-- Ordem importa: primeiro os dados do catálogo (antes em js/catalog.js), depois a lógica -->
+  <!-- =========================================================================
+       SCRIPT COMPLETO (Catálogo Magno's + 3D/RA + Carrinho + WhatsApp)
+       Tudo em um só arquivo para evitar erro de pastas no GitHub Pages
+       ========================================================================= -->
   <script>
-    /**
-     * ============================================================================
-     * CATÁLOGO DO MAGNO'S BURGUER
-     * ============================================================================
-     * - Todos os tópicos, nomes, descrições, preços e descontos seguem os anexos.
-     * - Produtos que apareceram sem preço fixo nos prints estão com `price: null`
-     *   e com `variants` configuráveis (você só precisa preencher os valores reais).
-     * - Para adicionar fotos reais, salve os arquivos na pasta `img/` com os nomes
-     *   definidos em `image` abaixo. Se o arquivo não existir, o layout exibe um
-     *   card escuro com o nome do produto automaticamente (sem ícone quebrado).
-     */
-
-    window.MAGNOS_CONFIG_DEFAULT = {
-      storeName: "Magno's Burguer",
-      whatsapp: "5521999999999", // Troque pelo número real (DDI + DDD + Número)
-      heroModelGlb: ""           // Ex: "models/artesanal-magnion.glb"
-    };
-
-    /**
-     * Categorias na mesma ordem da barra superior dos prints
-     */
-    window.MAGNOS_CATEGORIES = [
-      { id: "artesanais", label: "Artesanais exclusivos do Magno's" },
-      { id: "entradinhas", label: "Entradinhas 🍟" },
-      { id: "acai-copo", label: "Açai Copo" },
-      { id: "bebidas", label: "Bebidas" },
-      { id: "molhos", label: "Molhos" }
-    ];
-
-    /**
-     * Adicionais opcionais exibidos ao personalizar hambúrgueres (puxa molhos da casa)
-     */
-    window.MAGNOS_BURGER_ADDONS = [
-      { id: "addon-maionese-30ml", name: "maionese de alho 30ml", price: 3.00 },
-      { id: "addon-pote-maionese", name: "Pote de Maionese Temperada (200ml)", price: 9.00 },
-      { id: "addon-onion-8un", name: "Cebola Onion 8 Unidades", price: 12.90 }
-    ];
-
-    /**
-     * Lista completa de produtos
-     * - `highlightOrder`: define a ordem exata no carrossel "Destaques da Black November"
-     * - `originalPrice` e `discountPercent`: exibem o preço riscado + selo amarelo (ex: 12%)
-     * - `variants`: usado em itens cujo preço varia por tamanho/sabor (preços zerados para você preencher)
-     */
-    window.MAGNOS_PRODUCTS = [
-      // ================= ARTESANAIS EXCLUSIVOS DO MAGNO'S =================
-      {
-        id: "artesanal-magnion",
-        categoryId: "artesanais",
-        name: "Artesanal Magnion",
-        description: "Pão de Brioche, 2 blend de 120g, Dose Dupla de Queijo Mussarela Derretido no Maçarico, Bacon, 2 Cebolas Onions Rings e Maionese de Alho da casa.",
-        price: 43.99,
-        originalPrice: 50.00,
-        discountPercent: 12,
-        image: "img/artesanal-magnion.jpg",
-        model3d: "", // Ex: "models/artesanal-magnion.glb"
-        highlightOrder: 1,
-        allowBurgerAddons: true
-      },
-      {
-        id: "artesanal-magnitude",
-        categoryId: "artesanais",
-        name: "Artesanal Magnitude",
-        description: "Pão de brioche, blend de 180g, queijo mussarela, cheddar cremoso, bacon, picles, maionese de alho, molho especial, alho torrado e salada",
-        price: 39.97,
-        originalPrice: null,
-        discountPercent: null,
-        image: "img/artesanal-magnitude.jpg",
-        model3d: "",
-        highlightOrder: null,
-        allowBurgerAddons: true
-      },
-      {
-        id: "artesanal-magnum",
-        categoryId: "artesanais",
-        name: "Artesanal Magnum",
-        description: "Pão, Australiano, blend de 180G, cheddar fatiado duplo, bacon, cebola caramelizada, maionese temperada, molho barbecue, alho torrada e salada.",
-        price: 38.97,
-        originalPrice: null,
-        discountPercent: null,
-        image: "img/artesanal-magnum.jpg",
-        model3d: "",
-        highlightOrder: null,
-        allowBurgerAddons: true
-      },
-      {
-        id: "artesanal-magneirinho",
-        categoryId: "artesanais",
-        name: "Artesanal Magneirinho",
-        description: "Pão de brioche, blend 180G, queijo coalho, calabresa a cebolada, alho torrado, mostarda e maiones de alho.",
-        price: 40.90,
-        originalPrice: null,
-        discountPercent: null,
-        image: "img/artesanal-magneirinho.jpg",
-        model3d: "",
-        highlightOrder: null,
-        allowBurgerAddons: true
-      },
-      {
-        id: "magnetico",
-        categoryId: "artesanais",
-        name: "magnético",
-        description: "Este burguer foi criado para os amantes de churrasco e preparado com um sabor INIGUALÁVEL! 180g de blend coberto com catupiry original e alho frito com bacon cortados em cubos, cheddar fatiado derretido e nosso pão de brioche selado na manteiga",
-        price: 39.90,
-        originalPrice: null,
-        discountPercent: null,
-        image: "img/magnetico.jpg",
-        model3d: "",
-        highlightOrder: null,
-        allowBurgerAddons: true
-      },
-
-      // ================= ENTRADINHAS =================
-      {
-        id: "cebola-onion-8-unidades",
-        categoryId: "entradinhas",
-        name: "Cebola Onion 8 Unidades",
-        description: "",
-        price: 12.90,
-        originalPrice: null,
-        discountPercent: null,
-        image: "img/cebola-onion-8-unidades.jpg",
-        model3d: "",
-        highlightOrder: null,
-        allowBurgerAddons: false
-      },
-
-      // ================= AÇAI COPO =================
-      {
-        id: "acai",
-        categoryId: "acai-copo",
-        name: "Açai",
-        description: "",
-        price: null, // Sem preço no print — ajuste os valores nas opções abaixo
-        originalPrice: null,
-        discountPercent: null,
-        image: "img/acai.jpg",
-        model3d: "",
-        highlightOrder: 2,
-        allowBurgerAddons: false,
-        variantLabel: "Escolha o tamanho",
-        variants: [
-          { id: "acai-300", name: "Copo 300ml (consultar/definir valor)", price: 0 },
-          { id: "acai-500", name: "Copo 500ml (consultar/definir valor)", price: 0 }
-        ]
-      },
-
-      // ================= BEBIDAS =================
-      {
-        id: "guaracamp",
-        categoryId: "bebidas",
-        name: "Guaracamp",
-        description: "",
-        price: null, // Sem preço no print
-        originalPrice: null,
-        discountPercent: null,
-        image: "img/guaracamp.jpg",
-        model3d: "",
-        highlightOrder: 4,
-        allowBurgerAddons: false,
-        variantLabel: "Escolha a opção",
-        variants: [
-          { id: "guaracamp-trad", name: "Guaracamp 285ml (definir valor)", price: 0 }
-        ]
-      },
-      {
-        id: "refrigerante-600ml",
-        categoryId: "bebidas",
-        name: "Refrigerante 600ml",
-        description: "",
-        price: null, // Sem preço no print
-        originalPrice: null,
-        discountPercent: null,
-        image: "img/refrigerante-600ml.jpg",
-        model3d: "",
-        highlightOrder: 5,
-        allowBurgerAddons: false,
-        variantLabel: "Escolha o sabor",
-        variants: [
-          { id: "refri600-coca", name: "Coca-Cola 600ml", price: 0 },
-          { id: "refri600-coca-zero", name: "Coca-Cola Zero 600ml", price: 0 },
-          { id: "refri600-fanta", name: "Fanta Laranja 600ml", price: 0 },
-          { id: "refri600-guarana", name: "Guaraná 600ml", price: 0 }
-        ]
-      },
-      {
-        id: "refrigerante-lata-350ml",
-        categoryId: "bebidas",
-        name: "Refrigerante Lata 350ml",
-        // No 1º print aparece sem foto nos destaques; no topo do 4º print há uma linha cortada com ❄️
-        description: "❄️",
-        price: null, // Sem preço no print
-        originalPrice: null,
-        discountPercent: null,
-        image: "", // Sem foto, igual ao print 1 (usa o card tipográfico automaticamente)
-        model3d: "",
-        highlightOrder: 6,
-        allowBurgerAddons: false,
-        variantLabel: "Escolha o sabor",
-        variants: [
-          { id: "lata-coca", name: "Coca-Cola Lata 350ml", price: 0 },
-          { id: "lata-guarana", name: "Guaraná Lata 350ml", price: 0 },
-          { id: "lata-fanta", name: "Fanta Laranja Lata 350ml", price: 0 }
-        ]
-      },
-      {
-        id: "refrigerante-2l",
-        categoryId: "bebidas",
-        name: "Refrigerante 2L",
-        description: "",
-        price: null, // Sem preço no print
-        originalPrice: null,
-        discountPercent: null,
-        image: "img/refrigerante-2l.jpg",
-        model3d: "",
-        highlightOrder: 3,
-        allowBurgerAddons: false,
-        variantLabel: "Escolha o sabor",
-        variants: [
-          { id: "refri2l-coca", name: "Coca-Cola 2L", price: 0 },
-          { id: "refri2l-fanta", name: "Fanta Laranja 2L", price: 0 },
-          { id: "refri2l-sprite", name: "Sprite 2L", price: 0 },
-          { id: "refri2l-guarana", name: "Guaraná 2L", price: 0 }
-        ]
-      },
-      {
-        id: "agua",
-        categoryId: "bebidas",
-        name: "Água",
-        description: "Garrafa de Água 500ml",
-        price: 3.00,
-        originalPrice: null,
-        discountPercent: null,
-        image: "img/agua.jpg",
-        model3d: "",
-        highlightOrder: null,
-        allowBurgerAddons: false
-      },
-      {
-        id: "h2oh-500ml",
-        categoryId: "bebidas",
-        name: "H2oh 500ml",
-        description: "",
-        price: null, // Sem preço no print
-        originalPrice: null,
-        discountPercent: null,
-        image: "img/h2oh-500ml.jpg",
-        model3d: "",
-        highlightOrder: null,
-        allowBurgerAddons: false,
-        variantLabel: "Escolha o sabor",
-        variants: [
-          { id: "h2oh-limao", name: "H2OH! Limão 500ml", price: 0 },
-          { id: "h2oh-limoneto", name: "H2OH! Limoneto 500ml", price: 0 }
-        ]
-      },
-
-      // ================= MOLHOS =================
-      {
-        id: "pote-maionese-temperada",
-        categoryId: "molhos",
-        name: "Pote de Maionese Temperada",
-        description: "pote de 200 ml da nossa deliciosa maionese.",
-        price: 9.00,
-        originalPrice: null,
-        discountPercent: null,
-        image: "img/pote-maionese-temperada.jpg",
-        model3d: "",
-        highlightOrder: null,
-        allowBurgerAddons: false
-      },
-      {
-        id: "maionese-de-alho-30ml",
-        categoryId: "molhos",
-        name: "maionese de alho 30ml",
-        description: "",
-        price: 3.00,
-        originalPrice: null,
-        discountPercent: null,
-        image: "img/maionese-de-alho-30ml.jpg",
-        model3d: "",
-        highlightOrder: null,
-        allowBurgerAddons: false
-      }
-    ];
-  </script>
-
-  <!-- Lógica do cardápio (antes em js/app.js) -->
-  <script>
-    /**
-     * ============================================================================
-     * LÓGICA PRINCIPAL DO CARDÁPIO INTERATIVO 3D — MAGNO'S BURGUER
-     * ============================================================================
-     * Responsabilidades:
-     * 1. Carregar e salvar configurações locais (localStorage)
-     * 2. Renderizar abas de categorias, Destaques da Black November e catálogo
-     * 3. Controlar modal de produto (3D/RA, variações, adicionais, observações)
-     * 4. Gerenciar carrinho e montar mensagem formatada para o WhatsApp
-     */
-
     (() => {
       "use strict";
 
-      // Chaves do localStorage
-      const STORAGE_KEYS = {
-        settings: "magnos_3d_settings_v1",
-        cart: "magnos_3d_cart_v1"
+      /* -----------------------------------------------------------------------
+         1. CONFIGURAÇÕES E CATÁLOGO (Edite preços, nomes e fotos aqui)
+         ----------------------------------------------------------------------- */
+      const DEFAULT_SETTINGS = {
+        storeName: "Magno's Burguer",
+        whatsapp: "5521999999999",
+        heroModelGlb: "artesanal-magnion.glb"
       };
 
-      // Estado em memória da aplicação
+      const CATEGORIES = [
+        { id: "artesanais", label: "Artesanais exclusivos do Magno's" },
+        { id: "entradinhas", label: "Entradinhas 🍟" },
+        { id: "acai-copo", label: "Açai Copo" },
+        { id: "bebidas", label: "Bebidas" },
+        { id: "molhos", label: "Molhos" }
+      ];
+
+      const BURGER_ADDONS = [
+        { id: "addon-maionese-30ml", name: "maionese de alho 30ml", price: 3.00 },
+        { id: "addon-pote-maionese", name: "Pote de Maionese Temperada (200ml)", price: 9.00 },
+        { id: "addon-onion-8un", name: "Cebola Onion 8 Unidades", price: 12.90 }
+      ];
+
+      // Produtos fiéis aos prints enviados.
+      // Onde não havia preço visível no print, usamos `price: null` com opções editáveis.
+      const PRODUCTS = [
+        {
+          id: "artesanal-magnion",
+          categoryId: "artesanais",
+          name: "Artesanal Magnion",
+          description: "Pão de Brioche, 2 blend de 120g, Dose Dupla de Queijo Mussarela Derretido no Maçarico, Bacon, 2 Cebolas Onions Rings e Maionese de Alho da casa.",
+          price: 43.99,
+          originalPrice: 50.00,
+          discountPercent: 12,
+          image: "img/artesanal-magnion.jpg",
+          model3d: "artesanal-magnion.glb",
+          emoji: "🍔",
+          highlightOrder: 1,
+          allowBurgerAddons: true
+        },
+        {
+          id: "artesanal-magnitude",
+          categoryId: "artesanais",
+          name: "Artesanal Magnitude",
+          description: "Pão de brioche, blend de 180g, queijo mussarela, cheddar cremoso, bacon, picles, maionese de alho, molho especial, alho torrado e salada",
+          price: 39.97,
+          originalPrice: null,
+          discountPercent: null,
+          image: "img/artesanal-magnitude.jpg",
+          model3d: "artesanal-magnion.glb",
+          emoji: "🍔",
+          highlightOrder: null,
+          allowBurgerAddons: true
+        },
+        {
+          id: "artesanal-magnum",
+          categoryId: "artesanais",
+          name: "Artesanal Magnum",
+          description: "Pão, Australiano, blend de 180G, cheddar fatiado duplo, bacon, cebola caramelizada, maionese temperada, molho barbecue, alho torrada e salada.",
+          price: 38.97,
+          originalPrice: null,
+          discountPercent: null,
+          image: "img/artesanal-magnum.jpg",
+          model3d: "artesanal-magnion.glb",
+          emoji: "🍔",
+          highlightOrder: null,
+          allowBurgerAddons: true
+        },
+        {
+          id: "artesanal-magneirinho",
+          categoryId: "artesanais",
+          name: "Artesanal Magneirinho",
+          description: "Pão de brioche, blend 180G, queijo coalho, calabresa a cebolada, alho torrado, mostarda e maiones de alho.",
+          price: 40.90,
+          originalPrice: null,
+          discountPercent: null,
+          image: "img/artesanal-magneirinho.jpg",
+          model3d: "artesanal-magnion.glb",
+          emoji: "🍔",
+          highlightOrder: null,
+          allowBurgerAddons: true
+        },
+        {
+          id: "magnetico",
+          categoryId: "artesanais",
+          name: "magnético",
+          description: "Este burguer foi criado para os amantes de churrasco e preparado com um sabor INIGUALÁVEL! 180g de blend coberto com catupiry original e alho frito com bacon cortados em cubos, cheddar fatiado derretido e nosso pão de brioche selado na manteiga",
+          price: 39.90,
+          originalPrice: null,
+          discountPercent: null,
+          image: "img/magnetico.jpg",
+          model3d: "artesanal-magnion.glb",
+          emoji: "🔥",
+          highlightOrder: null,
+          allowBurgerAddons: true
+        },
+        {
+          id: "cebola-onion-8-unidades",
+          categoryId: "entradinhas",
+          name: "Cebola Onion 8 Unidades",
+          description: "",
+          price: 12.90,
+          originalPrice: null,
+          discountPercent: null,
+          image: "img/cebola-onion-8-unidades.jpg",
+          model3d: "",
+          emoji: "🧅",
+          highlightOrder: null,
+          allowBurgerAddons: false
+        },
+        {
+          id: "acai",
+          categoryId: "acai-copo",
+          name: "Açai",
+          description: "",
+          price: null,
+          originalPrice: null,
+          discountPercent: null,
+          image: "img/acai.jpg",
+          model3d: "",
+          emoji: "🍧",
+          highlightOrder: 2,
+          allowBurgerAddons: false,
+          variantLabel: "Escolha o tamanho",
+          variants: [
+            { id: "acai-300", name: "Copo 300ml (definir valor)", price: 0 },
+            { id: "acai-500", name: "Copo 500ml (definir valor)", price: 0 }
+          ]
+        },
+        {
+          id: "guaracamp",
+          categoryId: "bebidas",
+          name: "Guaracamp",
+          description: "",
+          price: null,
+          originalPrice: null,
+          discountPercent: null,
+          image: "img/guaracamp.jpg",
+          model3d: "",
+          emoji: "🥤",
+          highlightOrder: 4,
+          allowBurgerAddons: false,
+          variantLabel: "Escolha a opção",
+          variants: [
+            { id: "guaracamp-285", name: "Guaracamp 285ml (definir valor)", price: 0 }
+          ]
+        },
+        {
+          id: "refrigerante-600ml",
+          categoryId: "bebidas",
+          name: "Refrigerante 600ml",
+          description: "",
+          price: null,
+          originalPrice: null,
+          discountPercent: null,
+          image: "img/refrigerante-600ml.jpg",
+          model3d: "",
+          emoji: "🥤",
+          highlightOrder: 5,
+          allowBurgerAddons: false,
+          variantLabel: "Escolha o sabor",
+          variants: [
+            { id: "refri600-coca", name: "Coca-Cola 600ml", price: 0 },
+            { id: "refri600-zero", name: "Coca-Cola Zero 600ml", price: 0 },
+            { id: "refri600-fanta", name: "Fanta Laranja 600ml", price: 0 },
+            { id: "refri600-guarana", name: "Guaraná 600ml", price: 0 }
+          ]
+        },
+        {
+          id: "refrigerante-lata-350ml",
+          categoryId: "bebidas",
+          name: "Refrigerante Lata 350ml",
+          description: "❄️",
+          price: null,
+          originalPrice: null,
+          discountPercent: null,
+          image: "",
+          model3d: "",
+          emoji: "🥫",
+          highlightOrder: 6,
+          allowBurgerAddons: false,
+          variantLabel: "Escolha o sabor",
+          variants: [
+            { id: "lata-coca", name: "Coca-Cola Lata 350ml", price: 0 },
+            { id: "lata-guarana", name: "Guaraná Lata 350ml", price: 0 },
+            { id: "lata-fanta", name: "Fanta Laranja Lata 350ml", price: 0 }
+          ]
+        },
+        {
+          id: "refrigerante-2l",
+          categoryId: "bebidas",
+          name: "Refrigerante 2L",
+          description: "",
+          price: null,
+          originalPrice: null,
+          discountPercent: null,
+          image: "img/refrigerante-2l.jpg",
+          model3d: "",
+          emoji: "🍾",
+          highlightOrder: 3,
+          allowBurgerAddons: false,
+          variantLabel: "Escolha o sabor",
+          variants: [
+            { id: "refri2l-coca", name: "Coca-Cola 2L", price: 0 },
+            { id: "refri2l-fanta", name: "Fanta Laranja 2L", price: 0 },
+            { id: "refri2l-sprite", name: "Sprite 2L", price: 0 },
+            { id: "refri2l-guarana", name: "Guaraná 2L", price: 0 }
+          ]
+        },
+        {
+          id: "agua",
+          categoryId: "bebidas",
+          name: "Água",
+          description: "Garrafa de Água 500ml",
+          price: 3.00,
+          originalPrice: null,
+          discountPercent: null,
+          image: "img/agua.jpg",
+          model3d: "",
+          emoji: "💧",
+          highlightOrder: null,
+          allowBurgerAddons: false
+        },
+        {
+          id: "h2oh-500ml",
+          categoryId: "bebidas",
+          name: "H2oh 500ml",
+          description: "",
+          price: null,
+          originalPrice: null,
+          discountPercent: null,
+          image: "img/h2oh-500ml.jpg",
+          model3d: "",
+          emoji: "🍋",
+          highlightOrder: null,
+          allowBurgerAddons: false,
+          variantLabel: "Escolha o sabor",
+          variants: [
+            { id: "h2oh-limao", name: "H2OH! Limão 500ml", price: 0 },
+            { id: "h2oh-limoneto", name: "H2OH! Limoneto 500ml", price: 0 }
+          ]
+        },
+        {
+          id: "pote-maionese-temperada",
+          categoryId: "molhos",
+          name: "Pote de Maionese Temperada",
+          description: "pote de 200 ml da nossa deliciosa maionese.",
+          price: 9.00,
+          originalPrice: null,
+          discountPercent: null,
+          image: "img/pote-maionese-temperada.jpg",
+          model3d: "",
+          emoji: "🥣",
+          highlightOrder: null,
+          allowBurgerAddons: false
+        },
+        {
+          id: "maionese-de-alho-30ml",
+          categoryId: "molhos",
+          name: "maionese de alho 30ml",
+          description: "",
+          price: 3.00,
+          originalPrice: null,
+          discountPercent: null,
+          image: "img/maionese-de-alho-30ml.jpg",
+          model3d: "",
+          emoji: "🧄",
+          highlightOrder: null,
+          allowBurgerAddons: false
+        }
+      ];
+
+      /* -----------------------------------------------------------------------
+         2. ESTADO E UTILITÁRIOS
+         ----------------------------------------------------------------------- */
+      const STORAGE_KEYS = {
+        settings: "magnos_singlefile_settings_v2",
+        cart: "magnos_singlefile_cart_v2"
+      };
+
       const state = {
         settings: loadSettings(),
         cart: loadCart(),
-        activeCategoryId: window.MAGNOS_CATEGORIES[0].id,
+        activeCategoryId: CATEGORIES[0].id,
         modalProduct: null,
         modalQuantity: 1,
         modalSelectedVariantId: null,
         modalSelectedAddons: new Set()
       };
 
-      // Referências rápidas aos elementos fixos do DOM
       const dom = {
         restaurantNameHeader: document.getElementById("restaurantNameHeader"),
         heroModelViewer: document.getElementById("heroModelViewer"),
@@ -878,17 +633,11 @@
         toastContainer: document.getElementById("toastContainer")
       };
 
-      /* ==========================================================================
-         1. UTILITÁRIOS (Formatação, Segurança e Persistência)
-         ========================================================================== */
-
-      /** Formata número para Real brasileiro (ex: 43.99 -> "R$ 43,99") */
       function formatBRL(value) {
         if (typeof value !== "number" || Number.isNaN(value)) return "";
         return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
       }
 
-      /** Escapa caracteres especiais para evitar quebra de HTML ou XSS */
       function escapeHtml(str) {
         return String(str ?? "")
           .replace(/&/g, "&amp;")
@@ -898,24 +647,21 @@
           .replace(/'/g, "&#39;");
       }
 
-      /** Carrega configurações salvas ou aplica os valores padrão */
       function loadSettings() {
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.settings));
-          return { ...window.MAGNOS_CONFIG_DEFAULT, ...(saved || {}) };
+          return { ...DEFAULT_SETTINGS, ...(saved || {}) };
         } catch {
-          return { ...window.MAGNOS_CONFIG_DEFAULT };
+          return { ...DEFAULT_SETTINGS };
         }
       }
 
-      /** Salva configurações no navegador */
-      function saveSettings(newSettings) {
-        state.settings = { ...state.settings, ...newSettings };
+      function saveSettings(next) {
+        state.settings = { ...state.settings, ...next };
         localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings));
         applySettingsToUI();
       }
 
-      /** Carrega carrinho salvo */
       function loadCart() {
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.cart));
@@ -925,46 +671,45 @@
         }
       }
 
-      /** Persiste o carrinho no navegador */
       function persistCart() {
         localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(state.cart));
       }
 
-      /** Exibe aviso flutuante discreto no canto superior direito */
       function showToast(message) {
         const toast = document.createElement("div");
-        toast.className = "animate-sheet rounded-xl border border-yellow-400/30 bg-[#181b24] px-4 py-2.5 text-xs font-semibold text-white shadow-xl";
+        toast.className = "animate-sheet rounded-xl border border-orange-500/30 bg-[#181b24] px-4 py-2.5 text-xs font-semibold text-white shadow-xl";
         toast.textContent = message;
         dom.toastContainer.appendChild(toast);
-
         setTimeout(() => {
           toast.classList.add("opacity-0", "transition", "duration-300");
           setTimeout(() => toast.remove(), 300);
         }, 2600);
       }
 
-      /** Busca um produto pelo ID */
-      function getProductById(productId) {
-        return window.MAGNOS_PRODUCTS.find((item) => item.id === productId) || null;
+      function getProductById(id) {
+        return PRODUCTS.find((p) => p.id === id) || null;
       }
 
-      /**
-       * Gera o bloco de imagem com fallback tipográfico automático.
-       * Se o arquivo em `img/` ainda não existir, exibe um quadrado escuro com o nome do produto
-       * (igual ao card "Refrigerante Lata 350ml" no 1º print).
-       */
       function renderProductImageHtml(product, sizeClass) {
         const safeName = escapeHtml(product.name);
+        const badge3d = product.model3d
+          ? `<span class="absolute left-1.5 top-1.5 rounded-md bg-orange-500/90 px-1.5 py-0.5 text-[10px] font-extrabold text-white shadow">3D</span>`
+          : "";
+
+        const fallbackInner = `
+          <div class="flex h-full w-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-[#1d202b] to-[#13151d] p-2 text-center">
+            <span class="text-2xl" aria-hidden="true">${product.emoji || "🍔"}</span>
+            <span class="line-clamp-2 text-[11px] font-bold leading-tight text-zinc-200">${safeName}</span>
+          </div>
+        `;
+
         if (!product.image) {
-          return `
-            <div class="${sizeClass} flex items-center justify-center rounded-xl border border-white/10 bg-[#1e2029] p-2 text-center">
-              <span class="text-xs font-bold leading-snug text-zinc-200">${safeName}</span>
-            </div>
-          `;
+          return `<div class="${sizeClass} relative overflow-hidden rounded-xl border border-white/10">${badge3d}${fallbackInner}</div>`;
         }
 
         return `
-          <div class="${sizeClass} relative overflow-hidden rounded-xl border border-white/10 bg-[#1e2029]">
+          <div class="${sizeClass} relative overflow-hidden rounded-xl border border-white/10 bg-[#181a24]">
+            ${badge3d}
             <img
               src="${escapeHtml(product.image)}"
               alt="${safeName}"
@@ -972,59 +717,46 @@
               class="h-full w-full object-cover"
               onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
             >
-            <div class="hidden h-full w-full items-center justify-center p-2 text-center flex">
-              <span class="text-xs font-bold leading-snug text-zinc-200">${safeName}</span>
-            </div>
+            <div class="hidden h-full w-full">${fallbackInner}</div>
           </div>
         `;
       }
 
-      /** Renderiza o bloco de preço (normal, promocional com selo amarelo ou sem preço fixo) */
       function renderPriceBlockHtml(product) {
         if (product.price === null) {
-          return `<p class="mt-1.5 text-xs font-medium text-zinc-400">Opções disponíveis</p>`;
+          return `<p class="mt-1.5 text-xs font-medium text-orange-300/90">Ver opções</p>`;
         }
-
-        const currentPrice = `<p class="mt-1.5 text-sm font-extrabold text-white">${formatBRL(product.price)}</p>`;
-
+        const current = `<p class="mt-1.5 text-sm font-extrabold text-white">${formatBRL(product.price)}</p>`;
         if (product.originalPrice && product.discountPercent) {
           return `
-            ${currentPrice}
+            ${current}
             <div class="mt-1 flex items-center gap-1.5">
               <span class="text-xs text-zinc-400 line-through">${formatBRL(product.originalPrice)}</span>
               <span class="rounded bg-yellow-400 px-1.5 py-0.5 text-[10px] font-extrabold text-zinc-950">${product.discountPercent}%</span>
             </div>
           `;
         }
-
-        return currentPrice;
+        return current;
       }
 
-      /* ==========================================================================
-         2. RENDERIZAÇÃO DA INTERFACE
-         ========================================================================== */
-
-      /** Aplica nome da loja e link .glb do destaque */
+      /* -----------------------------------------------------------------------
+         3. RENDERIZAÇÃO DA TELA
+         ----------------------------------------------------------------------- */
       function applySettingsToUI() {
         dom.restaurantNameHeader.textContent = state.settings.storeName;
-        document.title = `${state.settings.storeName} — Cardápio Interativo 3D`;
-
-        if (state.settings.heroModelGlb) {
-          dom.heroModelViewer.setAttribute("src", state.settings.heroModelGlb);
-        } else {
-          dom.heroModelViewer.removeAttribute("src");
-        }
+        document.title = `${state.settings.storeName} — Cardápio Interativo 3D e RA`;
+        const src = state.settings.heroModelGlb || DEFAULT_SETTINGS.heroModelGlb;
+        dom.heroModelViewer.setAttribute("src", src);
       }
 
-      /** Renderiza a barra de abas das categorias (Print 1) */
       function renderCategoryNav() {
-        dom.categoryNav.innerHTML = window.MAGNOS_CATEGORIES.map((cat) => {
-          const activeClass = cat.id === state.activeCategoryId ? "is-active" : "text-zinc-400 hover:text-white";
+        dom.categoryNav.innerHTML = CATEGORIES.map((cat) => {
+          const cls = cat.id === state.activeCategoryId ? "is-active" : "text-zinc-400 hover:text-white";
           return `
             <button
               type="button"
               data-scroll-category="${escapeHtml(cat.id)}"
-              class="category-tab shrink-0 whitespace-nowrap px-3 py-2 text-xs font-semibold transition sm:text-sm ${activeClass}"
+              class="category-tab shrink-0 whitespace-nowrap px-3 py-2 text-xs font-semibold transition sm:text-sm ${cls}"
             >
               ${escapeHtml(cat.label)}
             </button>
@@ -1032,40 +764,27 @@
         }).join("");
       }
 
-      /** Renderiza o carrossel "Destaques da Black November" (Print 1) */
       function renderHighlights() {
-        const highlights = window.MAGNOS_PRODUCTS
-          .filter((item) => item.highlightOrder !== null)
+        const list = PRODUCTS
+          .filter((p) => p.highlightOrder !== null)
           .sort((a, b) => a.highlightOrder - b.highlightOrder);
 
-        dom.highlightsTrack.innerHTML = highlights.map((item) => `
+        dom.highlightsTrack.innerHTML = list.map((item) => `
           <article class="w-32 shrink-0 sm:w-36">
             <div class="relative">
-              <button
-                type="button"
-                data-open-product="${escapeHtml(item.id)}"
-                class="block w-full text-left transition hover:opacity-90"
-                aria-label="Abrir detalhes de ${escapeHtml(item.name)}"
-              >
+              <button type="button" data-open-product="${escapeHtml(item.id)}" class="block w-full text-left transition hover:opacity-90" aria-label="Abrir ${escapeHtml(item.name)}">
                 ${renderProductImageHtml(item, "h-32 w-32 sm:h-36 sm:w-36")}
               </button>
-
-              <!-- Botão amarelo '+' no canto inferior direito (igual ao print 1) -->
               <button
                 type="button"
                 data-quick-add="${escapeHtml(item.id)}"
                 title="Adicionar ${escapeHtml(item.name)}"
-                class="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-lg bg-yellow-400 text-lg font-extrabold text-zinc-950 shadow-lg transition hover:scale-105 hover:bg-yellow-300"
+                class="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-lg bg-orange-500 text-lg font-extrabold text-white shadow-lg transition hover:scale-105 hover:bg-orange-400"
               >
                 +
               </button>
             </div>
-
-            <button
-              type="button"
-              data-open-product="${escapeHtml(item.id)}"
-              class="mt-2 block w-full text-left"
-            >
+            <button type="button" data-open-product="${escapeHtml(item.id)}" class="mt-2 block w-full text-left">
               <h3 class="line-clamp-2 text-xs font-bold text-white sm:text-sm">${escapeHtml(item.name)}</h3>
               ${item.price !== null ? renderPriceBlockHtml(item) : ""}
             </button>
@@ -1073,12 +792,10 @@
         `).join("");
       }
 
-      /** Renderiza todas as categorias e suas listas de itens (Prints 2, 3 e 4) */
       function renderCatalog() {
-        dom.catalogContainer.innerHTML = window.MAGNOS_CATEGORIES.map((category) => {
-          const items = window.MAGNOS_PRODUCTS.filter((p) => p.categoryId === category.id);
-
-          const rowsHtml = items.map((item) => `
+        dom.catalogContainer.innerHTML = CATEGORIES.map((category) => {
+          const items = PRODUCTS.filter((p) => p.categoryId === category.id);
+          const rows = items.map((item) => `
             <button
               type="button"
               data-open-product="${escapeHtml(item.id)}"
@@ -1086,33 +803,25 @@
             >
               <div class="min-w-0 flex-1">
                 <h3 class="text-sm font-bold text-white sm:text-base">${escapeHtml(item.name)}</h3>
-                ${item.description
-                  ? `<p class="mt-1 line-clamp-3 text-xs leading-relaxed text-zinc-400 sm:text-sm">${escapeHtml(item.description)}</p>`
-                  : ""}
+                ${item.description ? `<p class="mt-1 line-clamp-3 text-xs leading-relaxed text-zinc-400 sm:text-sm">${escapeHtml(item.description)}</p>` : ""}
                 ${renderPriceBlockHtml(item)}
               </div>
-
               ${renderProductImageHtml(item, "h-24 w-24 shrink-0 sm:h-28 sm:w-28")}
             </button>
           `).join("");
 
           return `
             <section id="cat-${escapeHtml(category.id)}" data-category-section="${escapeHtml(category.id)}" class="category-section space-y-3">
-              <h2 class="text-base font-extrabold tracking-tight text-white sm:text-lg">
-                ${escapeHtml(category.label)}
-              </h2>
-              <div class="overflow-hidden rounded-2xl border border-white/10 bg-[#15171e]">
-                ${rowsHtml}
-              </div>
+              <h2 class="text-base font-extrabold tracking-tight text-white sm:text-lg">${escapeHtml(category.label)}</h2>
+              <div class="overflow-hidden rounded-2xl border border-white/10 bg-[#14161e]">${rows}</div>
             </section>
           `;
         }).join("");
       }
 
-      /* ==========================================================================
-         3. MODAL DE PRODUTO (3D/RA + Variações + Adicionais + Observações)
-         ========================================================================== */
-
+      /* -----------------------------------------------------------------------
+         4. MODAL DE PRODUTO (COM 3D + RA)
+         ----------------------------------------------------------------------- */
       function openProductModal(productId) {
         const product = getProductById(productId);
         if (!product) return;
@@ -1120,9 +829,7 @@
         state.modalProduct = product;
         state.modalQuantity = 1;
         state.modalSelectedAddons = new Set();
-        state.modalSelectedVariantId = product.variants && product.variants.length > 0
-          ? product.variants[0].id
-          : null;
+        state.modalSelectedVariantId = product.variants && product.variants.length > 0 ? product.variants[0].id : null;
 
         renderProductModalContent();
         dom.productModal.classList.remove("hidden");
@@ -1130,63 +837,64 @@
         document.body.classList.add("overflow-hidden");
       }
 
-      function closeModal(modalElement) {
-        modalElement.classList.add("hidden");
-        modalElement.classList.remove("flex");
+      function closeModal(modalEl) {
+        modalEl.classList.add("hidden");
+        modalEl.classList.remove("flex");
         document.body.classList.remove("overflow-hidden");
       }
 
-      /** Calcula o valor unitário atual no modal (preço base ou variação + adicionais) */
       function calculateModalUnitPrice() {
-        const product = state.modalProduct;
-        if (!product) return 0;
+        const p = state.modalProduct;
+        if (!p) return 0;
 
-        let basePrice = 0;
-        if (product.variants && product.variants.length > 0) {
-          const selected = product.variants.find((v) => v.id === state.modalSelectedVariantId);
-          basePrice = selected ? selected.price : 0;
-        } else if (typeof product.price === "number") {
-          basePrice = product.price;
+        let base = 0;
+        if (p.variants && p.variants.length > 0) {
+          const selected = p.variants.find((v) => v.id === state.modalSelectedVariantId);
+          base = selected ? selected.price : 0;
+        } else if (typeof p.price === "number") {
+          base = p.price;
         }
 
-        let addonsPrice = 0;
-        state.modalSelectedAddons.forEach((addonId) => {
-          const addon = window.MAGNOS_BURGER_ADDONS.find((a) => a.id === addonId);
-          if (addon) addonsPrice += addon.price;
+        let addons = 0;
+        state.modalSelectedAddons.forEach((id) => {
+          const found = BURGER_ADDONS.find((a) => a.id === id);
+          if (found) addons += found.price;
         });
 
-        return basePrice + addonsPrice;
+        return base + addons;
       }
 
       function renderProductModalContent() {
         const p = state.modalProduct;
         if (!p) return;
 
-        // Se o produto for o destaque do Hero e houver um .glb configurado nas Settings, usa ele
-        const effectiveGlb = p.model3d || (p.id === "artesanal-magnion" ? state.settings.heroModelGlb : "");
+        const glbSrc = p.model3d ? (state.settings.heroModelGlb || p.model3d) : "";
 
-        const mediaHtml = effectiveGlb
+        const mediaHtml = glbSrc
           ? `
-            <div class="relative h-52 w-full bg-[#111319] sm:h-60">
+            <div class="relative h-64 w-full bg-[#111319]">
               <model-viewer
                 id="modalModelViewer"
-                src="${escapeHtml(effectiveGlb)}"
-                poster="${escapeHtml(p.image)}"
+                src="${escapeHtml(glbSrc)}"
                 alt="${escapeHtml(p.name)} em 3D"
                 camera-controls
                 touch-action="pan-y"
                 auto-rotate
+                rotation-per-second="24deg"
+                camera-orbit="35deg 65deg 0.34m"
                 shadow-intensity="1"
+                exposure="1.15"
                 ar
                 ar-modes="webxr scene-viewer quick-look"
+                ar-scale="fixed"
               ></model-viewer>
-              <button type="button" data-trigger-modal-ar class="absolute bottom-3 right-3 rounded-lg bg-zinc-950/80 px-3 py-1.5 text-xs font-bold text-yellow-400 backdrop-blur transition hover:bg-zinc-900">
-                Ver na mesa (RA)
+              <button type="button" data-trigger-modal-ar class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-3 py-2 text-xs font-bold text-white shadow-lg transition hover:bg-orange-400">
+                <span>Ver na mesa (RA)</span>
               </button>
             </div>
           `
           : `
-            <div class="relative h-40 w-full bg-[#181a24] sm:h-56">
+            <div class="relative h-52 w-full bg-[#181a24]">
               ${renderProductImageHtml(p, "h-full w-full !rounded-none !border-0")}
             </div>
           `;
@@ -1196,18 +904,18 @@
             <div class="space-y-2">
               <div class="flex items-center justify-between">
                 <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-300">${escapeHtml(p.variantLabel || "Escolha uma opção")}</h4>
-                <span class="rounded bg-yellow-400/15 px-2 py-0.5 text-[10px] font-bold text-yellow-300">Obrigatório</span>
+                <span class="rounded bg-orange-500/15 px-2 py-0.5 text-[10px] font-bold text-orange-300">Obrigatório</span>
               </div>
               <div class="space-y-1.5">
                 ${p.variants.map((v) => {
                   const checked = v.id === state.modalSelectedVariantId;
                   return `
-                    <label class="flex cursor-pointer items-center justify-between rounded-xl border ${checked ? "border-yellow-400 bg-yellow-400/10" : "border-white/10 bg-white/[0.03]"} px-3.5 py-2.5 text-sm transition">
+                    <label class="flex cursor-pointer items-center justify-between rounded-xl border ${checked ? "border-orange-500 bg-orange-500/10" : "border-white/10 bg-white/[0.03]"} px-3.5 py-2.5 text-sm transition">
                       <span class="flex items-center gap-2.5">
-                        <input type="radio" name="productVariant" value="${escapeHtml(v.id)}" ${checked ? "checked" : ""} class="accent-yellow-400">
+                        <input type="radio" name="productVariant" value="${escapeHtml(v.id)}" ${checked ? "checked" : ""} class="accent-orange-500">
                         <span class="text-zinc-100">${escapeHtml(v.name)}</span>
                       </span>
-                      <span class="shrink-0 whitespace-nowrap text-xs font-bold text-zinc-300">${v.price > 0 ? formatBRL(v.price) : "A definir"}</span>
+                      <span class="text-xs font-bold text-zinc-300">${v.price > 0 ? formatBRL(v.price) : "A definir"}</span>
                     </label>
                   `;
                 }).join("")}
@@ -1224,15 +932,15 @@
                 <span class="text-[11px] text-zinc-400">Molhos e entradinha</span>
               </div>
               <div class="space-y-1.5">
-                ${window.MAGNOS_BURGER_ADDONS.map((addon) => {
+                ${BURGER_ADDONS.map((addon) => {
                   const checked = state.modalSelectedAddons.has(addon.id);
                   return `
-                    <label class="flex cursor-pointer items-center justify-between rounded-xl border ${checked ? "border-yellow-400 bg-yellow-400/10" : "border-white/10 bg-white/[0.03]"} px-3.5 py-2.5 text-sm transition">
+                    <label class="flex cursor-pointer items-center justify-between rounded-xl border ${checked ? "border-orange-500 bg-orange-500/10" : "border-white/10 bg-white/[0.03]"} px-3.5 py-2.5 text-sm transition">
                       <span class="flex items-center gap-2.5">
-                        <input type="checkbox" data-toggle-addon="${escapeHtml(addon.id)}" ${checked ? "checked" : ""} class="accent-yellow-400">
+                        <input type="checkbox" data-toggle-addon="${escapeHtml(addon.id)}" ${checked ? "checked" : ""} class="accent-orange-500">
                         <span class="text-zinc-100">${escapeHtml(addon.name)}</span>
                       </span>
-                      <span class="shrink-0 whitespace-nowrap text-xs font-bold text-yellow-300">+ ${formatBRL(addon.price)}</span>
+                      <span class="text-xs font-bold text-orange-300">+ ${formatBRL(addon.price)}</span>
                     </label>
                   `;
                 }).join("")}
@@ -1241,42 +949,32 @@
           `
           : "";
 
-        const unitTotal = calculateModalUnitPrice();
-        const finalTotal = unitTotal * state.modalQuantity;
+        const finalTotal = calculateModalUnitPrice() * state.modalQuantity;
 
         dom.productModalContent.innerHTML = `
           <div class="relative">
             ${mediaHtml}
-            <button data-close-modal="productModal" type="button" class="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-sm font-bold text-white backdrop-blur transition hover:bg-black" aria-label="Fechar">
-              ✕
-            </button>
+            <button data-close-modal="productModal" type="button" class="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-sm font-bold text-white backdrop-blur transition hover:bg-black" aria-label="Fechar">✕</button>
           </div>
-
           <div class="space-y-5 p-5">
             <div>
               <h3 id="modalProductTitle" class="text-lg font-extrabold text-white">${escapeHtml(p.name)}</h3>
               ${p.description ? `<p class="mt-1.5 text-sm leading-relaxed text-zinc-300">${escapeHtml(p.description)}</p>` : ""}
               ${renderPriceBlockHtml(p)}
             </div>
-
             ${variantsHtml}
             ${addonsHtml}
-
             <div>
               <label for="modalItemNotes" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-300">Observações</label>
-              <textarea id="modalItemNotes" rows="2" placeholder="Ex: sem picles, ponto da carne, gelo e limão..." class="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white placeholder-zinc-500 focus:border-yellow-400 focus:outline-none"></textarea>
+              <textarea id="modalItemNotes" rows="2" placeholder="Ex: sem picles, ponto da carne, gelo e limão..." class="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white placeholder-zinc-500 focus:border-orange-500 focus:outline-none"></textarea>
             </div>
-
-            <div class="sticky bottom-0 -mx-5 -mb-5 flex items-center gap-3 border-t border-white/10 bg-[#14161e] px-5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pt-3">
-              <!-- Controle de quantidade -->
+            <div class="flex items-center gap-3 pt-1">
               <div class="flex items-center rounded-xl border border-white/10 bg-white/5">
-                <button type="button" data-modal-qty="-1" class="px-3.5 py-2.5 text-base font-bold text-white transition hover:text-yellow-400">−</button>
+                <button type="button" data-modal-qty="-1" class="px-3.5 py-2.5 text-base font-bold text-white transition hover:text-orange-400">−</button>
                 <span id="modalQtyDisplay" class="min-w-[28px] text-center text-sm font-bold text-white">${state.modalQuantity}</span>
-                <button type="button" data-modal-qty="1" class="px-3.5 py-2.5 text-base font-bold text-white transition hover:text-yellow-400">+</button>
+                <button type="button" data-modal-qty="1" class="px-3.5 py-2.5 text-base font-bold text-white transition hover:text-orange-400">+</button>
               </div>
-
-              <!-- Botão confirmar e adicionar ao carrinho -->
-              <button type="button" id="confirmAddProductBtn" class="flex flex-1 items-center justify-between rounded-xl bg-yellow-400 px-4 py-3 text-sm font-extrabold text-zinc-950 transition hover:bg-yellow-300">
+              <button type="button" id="confirmAddProductBtn" class="flex flex-1 items-center justify-between rounded-xl bg-orange-500 px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-400">
                 <span>Adicionar</span>
                 <span id="modalTotalDisplay">${finalTotal > 0 ? formatBRL(finalTotal) : "Confirmar"}</span>
               </button>
@@ -1285,26 +983,22 @@
         `;
       }
 
-      /** Atualiza apenas os números do modal sem recriar o <model-viewer> (evita recarregar o 3D) */
       function updateModalNumbers() {
         const qtyEl = document.getElementById("modalQtyDisplay");
         const totalEl = document.getElementById("modalTotalDisplay");
         if (!qtyEl || !totalEl) return;
-
         const total = calculateModalUnitPrice() * state.modalQuantity;
         qtyEl.textContent = String(state.modalQuantity);
         totalEl.textContent = total > 0 ? formatBRL(total) : "Confirmar";
       }
 
-      /* ==========================================================================
-         4. CARRINHO E WHATSAPP
-         ========================================================================== */
-
+      /* -----------------------------------------------------------------------
+         5. CARRINHO, WHATSAPP E REALIDADE AUMENTADA
+         ----------------------------------------------------------------------- */
       function addItemToCart({ product, variant, addons, notes, quantity }) {
         const unitPrice = (variant ? variant.price : (product.price || 0))
           + addons.reduce((acc, a) => acc + a.price, 0);
 
-        // Gera chave única para agrupar itens idênticos
         const signature = [
           product.id,
           variant ? variant.id : "",
@@ -1333,21 +1027,16 @@
         showToast(`${product.name} adicionado ao pedido`);
       }
 
-      /** Atualiza contadores no header, barra flutuante e lista dentro do modal */
       function updateCartUI() {
-        const totalQty = state.cart.reduce((sum, item) => sum + item.quantity, 0);
-        const totalValue = state.cart.reduce((sum, item) => sum + (item.unitPrice * item.quantity), 0);
+        const totalQty = state.cart.reduce((s, i) => s + i.quantity, 0);
+        const totalValue = state.cart.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
 
         dom.headerCartCount.textContent = String(totalQty);
         dom.floatingCartCount.textContent = String(totalQty);
         dom.floatingCartTotal.textContent = formatBRL(totalValue);
         dom.cartSubtotal.textContent = formatBRL(totalValue);
 
-        if (totalQty > 0) {
-          dom.floatingCartBar.classList.remove("hidden");
-        } else {
-          dom.floatingCartBar.classList.add("hidden");
-        }
+        dom.floatingCartBar.classList.toggle("hidden", totalQty === 0);
 
         if (state.cart.length === 0) {
           dom.cartItemsContainer.innerHTML = `
@@ -1363,30 +1052,25 @@
           <div class="flex items-start justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3.5">
             <div class="min-w-0 flex-1">
               <h4 class="text-sm font-bold text-white">${escapeHtml(item.name)}</h4>
-              ${item.variantName ? `<p class="mt-0.5 text-xs text-yellow-300">${escapeHtml(item.variantName)}</p>` : ""}
+              ${item.variantName ? `<p class="mt-0.5 text-xs text-orange-300">${escapeHtml(item.variantName)}</p>` : ""}
               ${item.addonNames.length > 0 ? `<p class="mt-0.5 text-xs text-zinc-400">+ ${escapeHtml(item.addonNames.join(", "))}</p>` : ""}
               ${item.notes ? `<p class="mt-1 text-xs italic text-zinc-400">Obs: ${escapeHtml(item.notes)}</p>` : ""}
-              <p class="mt-1.5 text-xs font-extrabold text-white">
-                ${item.unitPrice > 0 ? formatBRL(item.unitPrice * item.quantity) : "Valor a confirmar"}
-              </p>
+              <p class="mt-1.5 text-xs font-extrabold text-white">${item.unitPrice > 0 ? formatBRL(item.unitPrice * item.quantity) : "Valor a confirmar"}</p>
             </div>
-
             <div class="flex items-center rounded-lg border border-white/10 bg-[#101219]">
-              <button type="button" data-cart-qty="${idx}" data-delta="-1" class="px-3.5 py-2.5 text-base font-bold text-zinc-200 hover:text-yellow-400">−</button>
-              <span class="min-w-[24px] text-center text-sm font-bold text-white">${item.quantity}</span>
-              <button type="button" data-cart-qty="${idx}" data-delta="1" class="px-3.5 py-2.5 text-base font-bold text-zinc-200 hover:text-yellow-400">+</button>
+              <button type="button" data-cart-qty="${idx}" data-delta="-1" class="px-2.5 py-1 text-sm font-bold text-zinc-200 hover:text-orange-400">−</button>
+              <span class="min-w-[22px] text-center text-xs font-bold text-white">${item.quantity}</span>
+              <button type="button" data-cart-qty="${idx}" data-delta="1" class="px-2.5 py-1 text-sm font-bold text-zinc-200 hover:text-orange-400">+</button>
             </div>
           </div>
         `).join("");
       }
 
-      /** Monta a mensagem formatada e abre o WhatsApp */
       function sendOrderToWhatsapp() {
         if (state.cart.length === 0) {
           showToast("Adicione pelo menos um item antes de enviar.");
           return;
         }
-
         const phone = String(state.settings.whatsapp || "").replace(/\D/g, "");
         if (phone.length < 10) {
           showToast("Configure um número de WhatsApp válido em Configurar.");
@@ -1396,7 +1080,7 @@
         const customer = dom.customerName.value.trim() || "Não informado";
         const type = dom.orderType.value;
         const payment = dom.paymentMethod.value;
-        const totalValue = state.cart.reduce((sum, item) => sum + (item.unitPrice * item.quantity), 0);
+        const totalValue = state.cart.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
 
         const lines = [
           `*NOVO PEDIDO — ${state.settings.storeName.toUpperCase()}*`,
@@ -1409,101 +1093,81 @@
         ];
 
         state.cart.forEach((item) => {
-          const subtotalText = item.unitPrice > 0 ? formatBRL(item.unitPrice * item.quantity) : "valor a confirmar";
-          lines.push(`• ${item.quantity}x ${item.name} (${subtotalText})`);
+          const sub = item.unitPrice > 0 ? formatBRL(item.unitPrice * item.quantity) : "valor a confirmar";
+          lines.push(`• ${item.quantity}x ${item.name} (${sub})`);
           if (item.variantName) lines.push(`   Opção: ${item.variantName}`);
           if (item.addonNames.length > 0) lines.push(`   Adicionais: ${item.addonNames.join(", ")}`);
           if (item.notes) lines.push(`   Obs: ${item.notes}`);
         });
 
         lines.push("", `*Total estimado:* ${formatBRL(totalValue)}`);
-
-        const url = `https://wa.me/${phone}?text=${encodeURIComponent(lines.join("\n"))}`;
-        window.open(url, "_blank", "noopener,noreferrer");
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");
       }
 
-      /** Aciona a Realidade Aumentada no model-viewer ou orienta o usuário no desktop */
-      function triggerAR(viewerElement) {
-        if (!viewerElement || !viewerElement.getAttribute("src")) {
-          showToast("Adicione um arquivo .glb em Configurar para projetar em RA.");
+      function triggerAR(viewerEl) {
+        if (!viewerEl || !viewerEl.getAttribute("src")) {
+          showToast("Configure um arquivo .glb em Configurar para abrir a RA.");
           return;
         }
-
-        if (viewerElement.canActivateAR) {
-          viewerElement.activateAR();
+        if (viewerEl.canActivateAR) {
+          viewerEl.activateAR();
         } else {
-          showToast("RA disponível em celulares Android/iOS compatíveis via HTTPS.");
+          showToast("Abra no Safari (iPhone) ou Chrome (Android) em HTTPS para projetar na mesa.");
         }
       }
 
-      /* ==========================================================================
-         5. EVENTOS (Delegação centralizada — evita bugs com aspas no HTML)
-         ========================================================================== */
-
+      /* -----------------------------------------------------------------------
+         6. EVENTOS
+         ----------------------------------------------------------------------- */
       function bindEvents() {
-        // Cliques globais delegados
         document.addEventListener("click", (event) => {
-          // Fechar qualquer modal pelo botão X
           const closeBtn = event.target.closest("[data-close-modal]");
           if (closeBtn) {
-            const targetModal = document.getElementById(closeBtn.dataset.closeModal);
-            if (targetModal) closeModal(targetModal);
+            const target = document.getElementById(closeBtn.dataset.closeModal);
+            if (target) closeModal(target);
             return;
           }
 
-          // Navegação pelas abas de categorias
           const tabBtn = event.target.closest("[data-scroll-category]");
           if (tabBtn) {
-            const catId = tabBtn.dataset.scrollCategory;
-            state.activeCategoryId = catId;
+            state.activeCategoryId = tabBtn.dataset.scrollCategory;
             renderCategoryNav();
-            const section = document.getElementById(`cat-${catId}`);
-            if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+            const sec = document.getElementById(`cat-${state.activeCategoryId}`);
+            if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
             return;
           }
 
-          // Botão '+' amarelo nos Destaques
-          const quickAddBtn = event.target.closest("[data-quick-add]");
-          if (quickAddBtn) {
-            const product = getProductById(quickAddBtn.dataset.quickAdd);
-            if (!product) return;
-
-            // Se o item tiver variações obrigatórias (ex: sabor/tamanho), abre o modal para escolher
-            if (product.variants && product.variants.length > 0) {
-              openProductModal(product.id);
+          const quickAdd = event.target.closest("[data-quick-add]");
+          if (quickAdd) {
+            const p = getProductById(quickAdd.dataset.quickAdd);
+            if (!p) return;
+            if (p.variants && p.variants.length > 0) {
+              openProductModal(p.id);
             } else {
-              addItemToCart({ product, variant: null, addons: [], notes: "", quantity: 1 });
+              addItemToCart({ product: p, variant: null, addons: [], notes: "", quantity: 1 });
             }
             return;
           }
 
-          // Abrir detalhes do produto
-          const openProdBtn = event.target.closest("[data-open-product]");
-          if (openProdBtn) {
-            openProductModal(openProdBtn.dataset.openProduct);
+          const openProd = event.target.closest("[data-open-product]");
+          if (openProd) {
+            openProductModal(openProd.dataset.openProduct);
             return;
           }
 
-          // Controle de quantidade dentro do modal de produto
-          const modalQtyBtn = event.target.closest("[data-modal-qty]");
-          if (modalQtyBtn) {
-            const delta = Number(modalQtyBtn.dataset.modalQty);
-            state.modalQuantity = Math.max(1, state.modalQuantity + delta);
+          const qtyBtn = event.target.closest("[data-modal-qty]");
+          if (qtyBtn) {
+            state.modalQuantity = Math.max(1, state.modalQuantity + Number(qtyBtn.dataset.modalQty));
             updateModalNumbers();
             return;
           }
 
-          // Confirmar adição do produto no modal
           if (event.target.closest("#confirmAddProductBtn")) {
             const p = state.modalProduct;
             if (!p) return;
-
-            const variant = p.variants
-              ? p.variants.find((v) => v.id === state.modalSelectedVariantId) || null
-              : null;
-            const addons = window.MAGNOS_BURGER_ADDONS.filter((a) => state.modalSelectedAddons.has(a.id));
+            const variant = p.variants ? p.variants.find((v) => v.id === state.modalSelectedVariantId) || null : null;
+            const addons = BURGER_ADDONS.filter((a) => state.modalSelectedAddons.has(a.id));
             const notesInput = document.getElementById("modalItemNotes");
-
             addItemToCart({
               product: p,
               variant,
@@ -1511,76 +1175,58 @@
               notes: notesInput ? notesInput.value : "",
               quantity: state.modalQuantity
             });
-
             closeModal(dom.productModal);
             return;
           }
 
-          // Botão RA dentro do modal de produto
           if (event.target.closest("[data-trigger-modal-ar]")) {
             triggerAR(document.getElementById("modalModelViewer"));
             return;
           }
 
-          // Controle de quantidade dentro do carrinho
-          const cartQtyBtn = event.target.closest("[data-cart-qty]");
-          if (cartQtyBtn) {
-            const idx = Number(cartQtyBtn.dataset.cartQty);
-            const delta = Number(cartQtyBtn.dataset.delta);
+          const cartQty = event.target.closest("[data-cart-qty]");
+          if (cartQty) {
+            const idx = Number(cartQty.dataset.cartQty);
+            const delta = Number(cartQty.dataset.delta);
             const item = state.cart[idx];
             if (!item) return;
-
             item.quantity += delta;
-            if (item.quantity <= 0) {
-              state.cart.splice(idx, 1);
-            }
+            if (item.quantity <= 0) state.cart.splice(idx, 1);
             persistCart();
             updateCartUI();
           }
         });
 
-        // Mudança de variação ou adicionais no modal de produto
         dom.productModalContent.addEventListener("change", (event) => {
           if (event.target.name === "productVariant") {
             state.modalSelectedVariantId = event.target.value;
-            // Atualiza visual dos cards de rádio sem recarregar o model-viewer
             renderProductModalContent();
             return;
           }
-
           if (event.target.dataset.toggleAddon) {
-            const addonId = event.target.dataset.toggleAddon;
-            if (event.target.checked) {
-              state.modalSelectedAddons.add(addonId);
-            } else {
-              state.modalSelectedAddons.delete(addonId);
-            }
+            const id = event.target.dataset.toggleAddon;
+            if (event.target.checked) state.modalSelectedAddons.add(id);
+            else state.modalSelectedAddons.delete(id);
             updateModalNumbers();
           }
         });
 
-        // Fecha modais ao clicar no fundo escuro (backdrop)
-        [dom.productModal, dom.cartModal, dom.settingsModal].forEach((modal) => {
-          modal.addEventListener("click", (event) => {
-            if (event.target === modal) closeModal(modal);
+        [dom.productModal, dom.cartModal, dom.settingsModal].forEach((m) => {
+          m.addEventListener("click", (e) => {
+            if (e.target === m) closeModal(m);
           });
         });
 
-        // Fecha modais com tecla ESC
-        document.addEventListener("keydown", (event) => {
-          if (event.key === "Escape") {
-            [dom.productModal, dom.cartModal, dom.settingsModal].forEach(closeModal);
-          }
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") [dom.productModal, dom.cartModal, dom.settingsModal].forEach(closeModal);
         });
 
-        // Botões do Hero
         dom.heroInspectBtn.addEventListener("click", () => openProductModal("artesanal-magnion"));
         dom.heroArBtn.addEventListener("click", () => triggerAR(dom.heroModelViewer));
         dom.scrollToHighlightsBtn.addEventListener("click", () => {
           document.getElementById("highlightsSection").scrollIntoView({ behavior: "smooth" });
         });
 
-        // Abrir carrinho (header e barra flutuante)
         const openCart = () => {
           updateCartUI();
           dom.cartModal.classList.remove("hidden");
@@ -1590,7 +1236,6 @@
         document.getElementById("openCartHeaderBtn").addEventListener("click", openCart);
         document.getElementById("openCartFloatingBtn").addEventListener("click", openCart);
 
-        // Ações do carrinho
         document.getElementById("clearCartBtn").addEventListener("click", () => {
           state.cart = [];
           persistCart();
@@ -1599,7 +1244,6 @@
         });
         document.getElementById("sendWhatsappBtn").addEventListener("click", sendOrderToWhatsapp);
 
-        // Configurações
         document.getElementById("openSettingsBtn").addEventListener("click", () => {
           dom.settingsStoreName.value = state.settings.storeName;
           dom.settingsWhatsapp.value = state.settings.whatsapp;
@@ -1611,47 +1255,40 @@
 
         document.getElementById("saveSettingsBtn").addEventListener("click", () => {
           saveSettings({
-            storeName: dom.settingsStoreName.value.trim() || window.MAGNOS_CONFIG_DEFAULT.storeName,
+            storeName: dom.settingsStoreName.value.trim() || DEFAULT_SETTINGS.storeName,
             whatsapp: dom.settingsWhatsapp.value.trim(),
-            heroModelGlb: dom.settingsHeroGlb.value.trim()
+            heroModelGlb: dom.settingsHeroGlb.value.trim() || DEFAULT_SETTINGS.heroModelGlb
           });
           closeModal(dom.settingsModal);
           showToast("Configurações salvas!");
         });
 
-        // Atualiza a aba ativa automaticamente conforme o usuário rola a página (Scroll Spy)
         const observer = new IntersectionObserver(
           (entries) => {
-            const visible = entries.find((entry) => entry.isIntersecting);
+            const visible = entries.find((e) => e.isIntersecting);
             if (visible) {
-              const catId = visible.target.dataset.categorySection;
-              if (catId && catId !== state.activeCategoryId) {
-                state.activeCategoryId = catId;
+              const id = visible.target.dataset.categorySection;
+              if (id && id !== state.activeCategoryId) {
+                state.activeCategoryId = id;
                 renderCategoryNav();
               }
             }
           },
           { rootMargin: "-140px 0px -65% 0px", threshold: 0.01 }
         );
-
-        document.querySelectorAll("[data-category-section]").forEach((sec) => observer.observe(sec));
+        document.querySelectorAll("[data-category-section]").forEach((s) => observer.observe(s));
       }
 
-      /* ==========================================================================
-         6. INICIALIZAÇÃO
-         ========================================================================== */
-      function init() {
-        applySettingsToUI();
-        renderCategoryNav();
-        renderHighlights();
-        renderCatalog();
-        updateCartUI();
-        bindEvents();
-      }
-
-      init();
+      /* -----------------------------------------------------------------------
+         7. INICIALIZAÇÃO
+         ----------------------------------------------------------------------- */
+      applySettingsToUI();
+      renderCategoryNav();
+      renderHighlights();
+      renderCatalog();
+      updateCartUI();
+      bindEvents();
     })();
   </script>
-
 </body>
 </html>
