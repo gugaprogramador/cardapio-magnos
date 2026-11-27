@@ -1,0 +1,74 @@
+/* =========================================================
+   ESTILOS BASE (Mantidos do código colado)
+   ========================================================= */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #0b0c10;
+  color: #f3f4f6;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Visualizador 3D com fundo radial escuro para destacar o prato */
+model-viewer {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 42%, #242733 0%, #111319 72%);
+  --poster-color: transparent;
+}
+
+/* Esconde barra de rolagem horizontal mantendo o arraste no mobile */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Animação suave para abertura dos modais (bottom sheet no mobile) */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet {
+  animation: fadeSlideUp 0.22s ease-out;
+}
+
+/* Compensação de scroll para que o título da categoria não fique escondido
+   atrás do header + barra de abas fixas ao clicar no menu */
+.category-section {
+  scroll-margin-top: 132px;
+}
+
+/* Indicador ativo sob a aba selecionada (igual ao traço branco do 1º print) */
+.category-tab {
+  position: relative;
+}
+
+.category-tab.is-active {
+  color: #ffffff;
+}
+
+.category-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 28px;
+  height: 3px;
+  transform: translateX(-50%);
+  border-radius: 9999px;
+  background-color: #e4e4e7;
+}

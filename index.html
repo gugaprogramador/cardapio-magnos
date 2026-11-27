@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magno's Burguer — Cardápio Interativo 3D e Realidade Aumentada</title>
+
+  <!-- Fonte Inter (mesma do código base) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN (sem necessidade de build/Node) -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <!-- Google Model Viewer para visualização 3D e Realidade Aumentada -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+
+  <!-- Estilos próprios separados para manter o HTML limpo -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="min-h-screen pb-28 antialiased selection:bg-yellow-400 selection:text-zinc-950">
+
+  <!-- =========================================================
+       TOP HEADER (Estrutura do código colado adaptada ao Magno's)
+       ========================================================= -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0b0c10]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3.5">
+      <div class="flex min-w-0 items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-yellow-400 to-amber-500 font-extrabold text-zinc-950 shadow-lg shadow-yellow-500/20">
+          3D
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="restaurantNameHeader" class="truncate text-base font-extrabold tracking-tight text-white sm:text-lg">
+              Magno's Burguer
+            </h1>
+            <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-400">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Aberto
+            </span>
+          </div>
+          <p class="truncate text-xs text-zinc-400">Toque em qualquer item para girar em 3D ou montar seu pedido</p>
+        </div>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-2">
+        <!-- Botão para editar nome da loja, WhatsApp e link .glb de teste -->
+        <button id="openSettingsBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/10">
+          <svg class="h-4 w-4 text-yellow-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="hidden sm:inline">Configurar</span>
+        </button>
+
+        <!-- Botão de abrir carrinho -->
+        <button id="openCartHeaderBtn" type="button" class="relative inline-flex items-center gap-1.5 rounded-xl bg-yellow-400 px-3 py-2 text-xs font-bold text-zinc-950 shadow-md shadow-yellow-500/20 transition hover:bg-yellow-300">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span>Pedido</span>
+          <span id="headerCartCount" class="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-zinc-950/20 px-1.5 text-[11px] font-extrabold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       BARRA DE CATEGORIAS (Igual ao topo do 1º print)
+       Fica fixa logo abaixo do header ao rolar a página
+       ========================================================= -->
+  <nav aria-label="Categorias do cardápio" class="sticky top-[69px] z-20 border-b border-white/10 bg-[#15171e]/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl items-center">
+      <!-- Ícone de menu lateral / voltar ao topo das categorias -->
+      <button id="scrollToHighlightsBtn" type="button" title="Ver destaques" class="flex h-12 w-12 shrink-0 items-center justify-center border-r border-white/10 text-zinc-300 transition hover:bg-white/5 hover:text-white">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      <!-- Abas geradas dinamicamente pelo JS a partir do catalog.js -->
+      <div id="categoryNav" class="no-scrollbar flex items-center gap-1 overflow-x-auto px-3 py-2"></div>
+    </div>
+  </nav>
+
+  <main class="mx-auto max-w-5xl space-y-8 px-4 pt-5">
+
+    <!-- =========================================================
+         HERO INTERATIVO 3D + RA (Estrutura do código colado)
+         Destaca o Artesanal Magnion (12% OFF na Black November)
+         ========================================================= -->
+    <section class="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#171923] via-[#13151d] to-[#1e1a10] p-5 sm:p-6">
+      <div class="grid items-center gap-6 md:grid-cols-12">
+        <div class="md:col-span-7">
+          <div class="mb-2.5 inline-flex items-center gap-2 rounded-full border border-yellow-400/30 bg-yellow-400/10 px-3 py-1 text-xs font-semibold text-yellow-300">
+            <span>Destaque 3D + Realidade Aumentada</span>
+            <span class="rounded bg-yellow-400 px-1.5 py-0.5 text-[10px] font-extrabold text-zinc-950">12% OFF</span>
+          </div>
+
+          <h2 class="text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
+            Artesanal Magnion em 360° direto na sua mesa
+          </h2>
+
+          <p class="mt-2.5 text-sm leading-relaxed text-zinc-300">
+            Pão de Brioche, 2 blend de 120g, Dose Dupla de Queijo Mussarela Derretido no Maçarico, Bacon, 2 Cebolas Onions Rings e Maionese de Alho da casa.
+          </p>
+
+          <div class="mt-3 flex items-baseline gap-2.5">
+            <span class="text-2xl font-extrabold text-white">R$ 43,99</span>
+            <span class="text-sm text-zinc-400 line-through">R$ 50,00</span>
+          </div>
+
+          <div class="mt-4 flex flex-wrap gap-2.5">
+            <button id="heroInspectBtn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-yellow-400 px-4 py-2.5 text-sm font-extrabold text-zinc-950 shadow-lg shadow-yellow-500/20 transition hover:bg-yellow-300">
+              <span>Pedir Artesanal Magnion</span>
+            </button>
+
+            <button id="heroArBtn" type="button" class="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">
+              <svg class="h-4 w-4 text-yellow-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span>Ver na mesa (RA)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Visualizador 3D do Hero -->
+        <div class="relative h-60 overflow-hidden rounded-2xl border border-white/10 bg-[#12141c] md:col-span-5 md:h-64">
+          <model-viewer
+            id="heroModelViewer"
+            alt="Artesanal Magnion em 3D"
+            poster="img/artesanal-magnion.jpg"
+            camera-controls
+            auto-rotate
+            rotation-per-second="22deg"
+            shadow-intensity="1"
+            exposure="1.05"
+            ar
+            ar-modes="webxr scene-viewer quick-look"
+          >
+            <!-- Fallback caso ainda não exista o arquivo .glb ou a foto local -->
+            <div slot="poster" class="flex h-full w-full flex-col items-center justify-center bg-[#181a24] p-4 text-center">
+              <img
+                id="heroPosterImg"
+                src="img/artesanal-magnion.jpg"
+                alt="Artesanal Magnion"
+                class="h-full w-full rounded-xl object-cover"
+                onerror="this.classList.add('hidden'); document.getElementById('heroPosterFallback').classList.remove('hidden');"
+              >
+              <div id="heroPosterFallback" class="hidden flex-col items-center justify-center gap-2">
+                <span class="rounded-full bg-yellow-400/15 px-3 py-1 text-xs font-bold text-yellow-300">Prévia 3D</span>
+                <p class="text-sm font-bold text-white">Artesanal Magnion</p>
+                <p class="text-xs text-zinc-400">Adicione <code class="text-yellow-300">img/artesanal-magnion.jpg</code> ou um arquivo <code class="text-yellow-300">.glb</code> em Configurar</p>
+              </div>
+            </div>
+          </model-viewer>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         DESTAQUES DA BLACK NOVEMBER (Carrossel horizontal do 1º print)
+         ========================================================= -->
+    <section id="highlightsSection" class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="flex items-center gap-2 text-lg font-extrabold tracking-tight text-white">
+          <span>Destaques da Black November</span>
+          <span aria-hidden="true">🎫</span>
+        </h2>
+        <span class="text-xs text-zinc-400">Arraste para o lado →</span>
+      </div>
+
+      <!-- Container escuro arredondado igual ao print 1 -->
+      <div class="rounded-2xl border border-white/10 bg-[#15171e] p-4">
+        <div id="highlightsTrack" class="no-scrollbar flex gap-3.5 overflow-x-auto pb-1"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CATÁLOGO COMPLETO POR CATEGORIA (Prints 2, 3 e 4)
+         Renderizado dinamicamente via js/app.js
+         ========================================================= -->
+    <div id="catalogContainer" class="space-y-8"></div>
+  </main>
+
+  <!-- =========================================================
+       BARRA FLUTUANTE DO CARRINHO (Aparece quando há itens)
+       ========================================================= -->
+  <div id="floatingCartBar" class="fixed inset-x-0 bottom-0 z-30 hidden border-t border-white/10 bg-[#0b0c10]/95 p-3 backdrop-blur-md">
+    <div class="mx-auto max-w-5xl">
+      <button id="openCartFloatingBtn" type="button" class="flex w-full items-center justify-between rounded-2xl bg-yellow-400 px-4 py-3 text-sm font-extrabold text-zinc-950 shadow-lg shadow-yellow-500/20 transition hover:bg-yellow-300">
+        <span class="flex items-center gap-2">
+          <span id="floatingCartCount" class="flex h-6 min-w-[24px] items-center justify-center rounded-full bg-zinc-950 px-1.5 text-xs font-bold text-yellow-400">0</span>
+          <span>Ver meu pedido</span>
+        </span>
+        <span id="floatingCartTotal">R$ 0,00</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL DE PRODUTO (Detalhes, 3D/Foto, Variações, Adicionais)
+       ========================================================= -->
+  <div id="productModal" class="fixed inset-0 z-40 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="modalProductTitle">
+    <div id="productModalContent" class="animate-sheet max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#14161e] sm:rounded-3xl">
+      <!-- Conteúdo injetado dinamicamente em js/app.js -->
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL DO CARRINHO (Revisão do pedido e envio via WhatsApp)
+       ========================================================= -->
+  <div id="cartModal" class="fixed inset-0 z-40 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+    <div class="animate-sheet flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#14161e] sm:rounded-3xl">
+      <div class="flex items-center justify-between border-b border-white/10 px-5 py-4">
+        <h3 id="cartModalTitle" class="text-base font-extrabold text-white">Seu Pedido</h3>
+        <button data-close-modal="cartModal" type="button" class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-white" aria-label="Fechar carrinho">
+          ✕
+        </button>
+      </div>
+
+      <div id="cartItemsContainer" class="flex-1 space-y-3 overflow-y-auto p-5"></div>
+
+      <div class="space-y-3 border-t border-white/10 bg-[#101219] p-5">
+        <div class="grid gap-2.5 sm:grid-cols-2">
+          <input id="customerName" type="text" placeholder="Seu nome" class="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-zinc-500 focus:border-yellow-400 focus:outline-none">
+          <select id="orderType" class="w-full rounded-xl border border-white/10 bg-[#181a24] px-3 py-2 text-sm text-white focus:border-yellow-400 focus:outline-none">
+            <option value="Entrega">Entrega (Delivery)</option>
+            <option value="Retirada no balcão">Retirada no balcão</option>
+            <option value="Consumir no local">Consumir no local</option>
+          </select>
+        </div>
+
+        <select id="paymentMethod" class="w-full rounded-xl border border-white/10 bg-[#181a24] px-3 py-2 text-sm text-white focus:border-yellow-400 focus:outline-none">
+          <option value="Pix">Pagamento: Pix</option>
+          <option value="Cartão de Crédito">Pagamento: Cartão de Crédito</option>
+          <option value="Cartão de Débito">Pagamento: Cartão de Débito</option>
+          <option value="Dinheiro">Pagamento: Dinheiro</option>
+        </select>
+
+        <div class="flex items-center justify-between pt-1 text-sm">
+          <span class="text-zinc-400">Total estimado</span>
+          <span id="cartSubtotal" class="text-lg font-extrabold text-white">R$ 0,00</span>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="clearCartBtn" type="button" class="rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 text-xs font-semibold text-zinc-300 transition hover:bg-white/10">
+            Limpar
+          </button>
+          <button id="sendWhatsappBtn" type="button" class="flex-1 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-extrabold text-zinc-950 transition hover:bg-emerald-400">
+            Enviar pedido no WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL DE CONFIGURAÇÕES (Personalização rápida salva local)
+       ========================================================= -->
+  <div id="settingsModal" class="fixed inset-0 z-40 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="animate-sheet w-full max-w-md rounded-t-3xl border border-white/10 bg-[#14161e] p-5 sm:rounded-3xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 id="settingsModalTitle" class="text-base font-extrabold text-white">Configurar Cardápio</h3>
+        <button data-close-modal="settingsModal" type="button" class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-white" aria-label="Fechar configurações">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3.5 text-sm">
+        <div>
+          <label for="settingsStoreName" class="mb-1 block text-xs font-semibold text-zinc-300">Nome da Hamburgueria</label>
+          <input id="settingsStoreName" type="text" class="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-white focus:border-yellow-400 focus:outline-none">
+        </div>
+
+        <div>
+          <label for="settingsWhatsapp" class="mb-1 block text-xs font-semibold text-zinc-300">WhatsApp (somente números com DDI + DDD)</label>
+          <input id="settingsWhatsapp" type="tel" placeholder="5521999999999" class="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-white focus:border-yellow-400 focus:outline-none">
+        </div>
+
+        <div>
+          <label for="settingsHeroGlb" class="mb-1 block text-xs font-semibold text-zinc-300">URL ou caminho do modelo 3D (.glb) do destaque</label>
+          <input id="settingsHeroGlb" type="text" placeholder="models/artesanal-magnion.glb" class="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-white focus:border-yellow-400 focus:outline-none">
+          <p class="mt-1 text-[11px] text-zinc-400">Deixe vazio para usar apenas a foto do produto.</p>
+        </div>
+
+        <button id="saveSettingsBtn" type="button" class="w-full rounded-xl bg-yellow-400 px-4 py-2.5 text-sm font-extrabold text-zinc-950 transition hover:bg-yellow-300">
+          Salvar configurações
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container de avisos (Toasts) -->
+  <div id="toastContainer" class="pointer-events-none fixed right-4 top-20 z-50 flex flex-col gap-2"></div>
+
+  <!-- Ordem importa: primeiro carregamos os dados do catálogo, depois a lógica -->
+  <script src="js/catalog.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
